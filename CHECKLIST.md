@@ -32,8 +32,9 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 - [x] Cek ulang kemiripan dengan peserta lain dan Raven (27 Des)
 - [x] Siapkan repo dan alat
 - [ ] Pilih nama proyek (**kamu**)
-- [ ] Organization token Reclaim (`rorg_...`), diisi sendiri ke `be/.env` (**kamu**)
-- [ ] Video YouTube tes yang boleh dihapus (**kamu**)
+- [x] Kunci Reclaim di `be/.env`
+- [ ] Kunci YouTube Data API di `be/.env` (**kamu**)
+- [x] Video YouTube tes
 - [ ] USDC testnet dari faucet Circle (**kamu**, kalau ada CAPTCHA)
 
 ## 1. SC: smart contract (`sc/`)
@@ -45,13 +46,13 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 - [x] 1.6 Tutup lewat laporan brand, ditambah masa bantah
 - [x] 1.7 Sengketa dan putusan penengah
 - [x] 1.8 Pembagian uang akhir dan potongan platform
-- [!] 1.9 Tutup dan buka lagi lewat bukti Reclaim (menunggu contoh bukti asli dari 2.1)
-- [~] 1.10 Tes: alur normal, kecurangan, dan total uang selalu pas (29 lulus, tinggal bagian bukti)
+- [x] 1.9 Tutup dan buka lagi lewat bukti Reclaim
+- [x] 1.10 Tes: alur normal, kecurangan, dan total uang selalu pas (36 lulus)
 - [ ] 1.11 Deploy ke testnet dan catat alamat kontraknya
 
 ## 2. BE: pembuat bukti dan pengecek (`be/`)
-- [!] 2.1 Uji: bukti YouTube asli diterima kontrak, bukti palsu ditolak (**penentu**, skrip siap, menunggu token)
-- [x] 2.2 Uji: video hidup, dihapus, dan privat bisa dibedakan
+- [!] 2.1 Uji: bukti YouTube asli diterima kontrak, bukti palsu ditolak (**penentu**). Tanda tangan asli Reclaim sudah lulus di tes kontrak, tinggal bukti dari YouTube Data API
+- [!] 2.2 Uji: video hidup dan video dihapus/privat bisa dibedakan lewat API resmi (menunggu kunci)
 - [ ] 2.2b Uji dengan video sendiri: embed dimatikan harus tetap terbaca hidup
 - [ ] 2.3 Pembuat bukti "video turun" dan "video hidup lagi"
 - [ ] 2.4 Pengecek berkala yang membaca lisensi dari blockchain
@@ -95,8 +96,9 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 Tetangga terdekat: CrewReturn (bagi pengembalian deposit studio), StemProof (cek hak pakai musik), Blendlord (deposit sewa rumah), ClipPay (bayar per tayangan).
 
 ## Temuan teknis
-- Reclaim tidak mau menandatangani jawaban error, jadi kita membaca endpoint player YouTube yang selalu menjawab 200.
-- Endpoint itu tidak didokumentasikan resmi dan bisa berubah. Laporan brand tetap ada sebagai jalan kedua.
+- Reclaim tidak mau menandatangani jawaban error, jadi butuh jawaban sukses untuk video yang sudah hilang.
+- Endpoint player YouTube menolak server Reclaim dengan pemeriksaan bot. Kita tidak mengakalinya dan pindah ke YouTube Data API yang resmi (gratis, 10.000 unit per hari).
+- Bukti YouTube hanya bisa menutup lisensi khusus YouTube. Kalau lisensi mencakup Meta/TikTok, penutupannya lewat laporan brand.
 - Kuota gratis Reclaim: 100 zkFetch per bulan, setiap percobaan dihitung.
 - `@reclaimprotocol/zk-fetch` berlisensi AGPL-3.0, jadi repo ini ikut AGPL-3.0.
 
