@@ -9,8 +9,7 @@ const fixtures = new URL('../../sc/contracts/license/src/test/fixtures/', import
 
 for (const state of ['live', 'gone'] satisfies VideoState[]) {
   test(`the ${state} template matches a request Reclaim really signed`, () => {
-    const signed = (part: string) =>
-      readFileSync(new URL(`${state}_${part}.txt`, fixtures)).toString('hex');
+    const signed = (part: string) => readFileSync(new URL(`${state}_${part}.txt`, fixtures));
     assert.deepEqual(template(state), {
       before_id: signed('before_id'),
       after_id: signed('after_id'),

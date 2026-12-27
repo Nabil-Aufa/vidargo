@@ -1,3 +1,6 @@
+import { Buffer } from 'buffer';
+
+import type { Template } from './contract/bindings.ts';
 import { MARKERS, videoUrl, type VideoState } from './youtube.ts';
 
 /**
@@ -14,16 +17,10 @@ export function signedRequest(videoId: string, state: VideoState): string {
   });
 }
 
-export interface Template {
-  before_id: string;
-  after_id: string;
-}
-
-/** Hex-encoded halves of the signed request, ready for the contract config. */
+/** The signed request, split around the video id. */
 export function template(state: VideoState): Template {
   const id = 'AAAAAAAAAAA';
   const [before, after] = signedRequest(id, state).split(id);
   if (before === undefined || after === undefined) throw new Error('Video id missing from request');
-  const hex = (text: string) => Buffer.from(text).toString('hex');
-  return { before_id: hex(before), after_id: hex(after) };
+  return { before_id: Buffer.from(before), after_id: Buffer.from(after) };
 }

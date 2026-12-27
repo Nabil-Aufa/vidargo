@@ -1,18 +1,13 @@
-/** Prints the contract's constructor config. Usage: <usdc contract> <treasury>. */
-import { template } from '../claim.ts';
-
-/** Signing address served at https://attestor.reclaimprotocol.org/address. */
-const ATTESTOR = '244897572368eadf65bfbc5aec98d8e5443a9072';
-const PLATFORM_FEE_BPS = 100;
+/** Prints the constructor config for stellar-cli. Usage: <usdc contract> <treasury>. */
+import { contractConfig } from '../contract/config.ts';
 
 const [token, treasury] = process.argv.slice(2);
 if (!token || !treasury) throw new Error('Usage: contract-config <usdc contract> <treasury>');
 
+// stellar-cli reads byte values as hex. Buffers turn themselves into
+// { type, data } before a replacer sees them, so match that shape.
 console.log(
-  JSON.stringify({
-    token,
-    treasury,
-    fee_bps: PLATFORM_FEE_BPS,
-    proof_rules: { attestor: ATTESTOR, live: template('live'), gone: template('gone') },
-  }),
+  JSON.stringify(contractConfig(token, treasury), (_key, value) =>
+    value?.type === 'Buffer' ? Buffer.from(value.data).toString('hex') : value,
+  ),
 );

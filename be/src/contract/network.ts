@@ -8,7 +8,8 @@ export const NETWORK = {
 } as const;
 
 /** Recorded in docs/deployments.md. */
-export const CONTRACT_ID = 'CDEFLOS6F7EHAJDLNES4LGRIEHMOD5P3HL2FVVFYJI4Y4HG3DMNYXVMH';
+export const CONTRACT_ID = 'CB3NIGFAUMMJZGCQTLUA55JYP4O4M2O5NVSB3SCQGBXRLH6OVSF6SZZ3';
+export const WASM_HASH = '7a1392db54b574c3e24cc16ea58bd3226510593dac58b9442e47641c20942fe3';
 
 export interface Signer {
   publicKey: string;
@@ -16,9 +17,9 @@ export interface Signer {
 }
 
 /** Without a signer the client can only read. */
-export function contractClient(signer?: Signer): Client {
+export function contractClient(signer?: Signer, contractId: string = CONTRACT_ID): Client {
   return new Client({
-    contractId: CONTRACT_ID,
+    contractId,
     networkPassphrase: NETWORK.passphrase,
     rpcUrl: NETWORK.rpcUrl,
     ...signer,

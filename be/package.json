@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --env-file-if-exists=.env --test",
     "prove": "node --env-file=.env src/cli/prove.ts",
-    "watch": "node --env-file=.env src/cli/watch.ts"
+    "watch": "node --env-file=.env src/cli/watch.ts",
+    "rehearse": "node --env-file-if-exists=.env src/cli/rehearse.ts"
   },
   "dependencies": {
     "@reclaimprotocol/zk-fetch": "2.2.0",
