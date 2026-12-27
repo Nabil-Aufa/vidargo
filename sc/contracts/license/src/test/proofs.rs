@@ -1,19 +1,15 @@
-//! Uses a claim that Reclaim's public attestor really signed on 2026-12-27,
-//! after the YouTube Data API answered that the video below is not available.
+//! Uses two claims that Reclaim's public attestor really signed on
+//! 2026-12-27 about the video below: first while it was private, then after it
+//! was made watchable again. Both read the YouTube Data API.
 
 use soroban_sdk::{Bytes, BytesN};
 
 use super::*;
 
 const VIDEO: &str = "fMW37wi1F74";
-const SIGNED_AT: u64 = 1_798_389_752;
-const OWNER: &[u8] = b"0x2980245699ef21a153b9fdde71d8c1fca009b115";
+const GONE_AT: u64 = 1_798_389_752;
+const LIVE_AT: u64 = 1_798_390_026;
 const ATTESTOR: [u8; 20] = hex("244897572368eadf65bfbc5aec98d8e5443a9072");
-const SIGNATURE: [u8; 64] = hex(concat!(
-    "08e31d7bbed6a61f6602a43052e8660a78218841df4598d507654aa5cf19e7ff",
-    "28882261adc9c613c2fbb4107244788c00f5792f106865fcfae90e11853893a2"
-));
-
 const fn hex<const N: usize>(text: &str) -> [u8; N] {
     const fn digit(c: u8) -> u8 {
         if c <= b'9' {
@@ -32,37 +28,66 @@ const fn hex<const N: usize>(text: &str) -> [u8; N] {
     out
 }
 
-pub fn rules(env: &Env) -> ProofRules {
-    let template = Template {
-        before_id: Bytes::from_slice(env, include_bytes!("fixtures/before_id.txt")),
-        after_id: Bytes::from_slice(env, include_bytes!("fixtures/after_id.txt")),
+macro_rules! template {
+    ($env:expr, $state:literal) => {
+        Template {
+            before_id: Bytes::from_slice(
+                $env,
+                include_bytes!(concat!("fixtures/", $state, "_before_id.txt")),
+            ),
+            after_id: Bytes::from_slice(
+                $env,
+                include_bytes!(concat!("fixtures/", $state, "_after_id.txt")),
+            ),
+        }
     };
+}
+
+pub fn rules(env: &Env) -> ProofRules {
     ProofRules {
         attestor: BytesN::from_array(env, &ATTESTOR),
-        live: template.clone(),
-        gone: template,
+        live: template!(env, "live"),
+        gone: template!(env, "gone"),
     }
 }
 
-fn claim(env: &Env) -> Claim {
+fn gone(env: &Env) -> Claim {
+    let signature: [u8; 64] = hex(concat!(
+        "08e31d7bbed6a61f6602a43052e8660a78218841df4598d507654aa5cf19e7ff",
+        "28882261adc9c613c2fbb4107244788c00f5792f106865fcfae90e11853893a2"
+    ));
     Claim {
-        owner: Bytes::from_slice(env, OWNER),
-        context: Bytes::from_slice(env, include_bytes!("fixtures/context.txt")),
-        timestamp: SIGNED_AT,
-        signature: BytesN::from_array(env, &SIGNATURE),
+        owner: Bytes::from_slice(env, b"0x2980245699ef21a153b9fdde71d8c1fca009b115"),
+        context: Bytes::from_slice(env, include_bytes!("fixtures/gone_context.txt")),
+        timestamp: GONE_AT,
+        signature: BytesN::from_array(env, &signature),
+        recovery_id: 1,
+    }
+}
+
+fn live(env: &Env) -> Claim {
+    let signature: [u8; 64] = hex(concat!(
+        "f0178c1fd669876e4c035bda268d85eeb95ca717cbda5bb585c0b48d819a3aef",
+        "0eeda10c16391e7d0d7774cdc54870cb0025090bf6d32362da4685c32301e17b"
+    ));
+    Claim {
+        owner: Bytes::from_slice(env, b"0x1dd8bf0f7a5c4d0cf204f3a9cba4840cafa391b7"),
+        context: Bytes::from_slice(env, include_bytes!("fixtures/live_context.txt")),
+        timestamp: LIVE_AT,
+        signature: BytesN::from_array(env, &signature),
         recovery_id: 1,
     }
 }
 
 /// A licence four days past its term when the claim was signed.
 fn overdue(w: &World, platforms: u32, video: &str) -> u32 {
-    w.env.ledger().set_timestamp(SIGNED_AT - 34 * DAY);
+    w.env.ledger().set_timestamp(GONE_AT - 34 * DAY);
     let mut terms = w.terms();
     terms.platforms = platforms;
     let id = w.app.offer(&w.creator, &terms);
     w.app.fund(&id, &w.brand, &w.text(video));
     w.app.start(&id);
-    w.env.ledger().set_timestamp(SIGNED_AT + 5);
+    w.env.ledger().set_timestamp(GONE_AT + 5);
     id
 }
 
@@ -71,21 +96,36 @@ fn a_real_signature_stops_the_meter_without_anyones_approval() {
     let w = world();
     let id = overdue(&w, PLATFORM_YOUTUBE, VIDEO);
     w.env.set_auths(&[]);
-    w.app.submit_proof(&id, &VideoState::Gone, &claim(&w.env));
-    assert_eq!(w.app.licence(&id).closed_at, Some(SIGNED_AT + 5));
+    w.app.submit_proof(&id, &VideoState::Gone, &gone(&w.env));
+    assert_eq!(w.app.licence(&id).closed_at, Some(GONE_AT + 5));
 }
 
 #[test]
-fn a_real_signature_restarts_the_meter() {
+fn hiding_the_video_briefly_does_not_save_the_brand_anything() {
     let w = world();
     let id = overdue(&w, PLATFORM_YOUTUBE, VIDEO);
-    w.env.ledger().set_timestamp(SIGNED_AT - DAY);
-    w.app.report_down(&id);
-    assert_eq!(w.app.balance(&id).overtime, 15 * USDC);
-    w.env.ledger().set_timestamp(SIGNED_AT);
-    w.app.submit_proof(&id, &VideoState::Live, &claim(&w.env));
+    w.app.submit_proof(&id, &VideoState::Gone, &gone(&w.env));
+    let when_hidden = w.app.balance(&id).overtime;
+
+    w.env.ledger().set_timestamp(LIVE_AT + 5);
+    assert_eq!(w.app.balance(&id).overtime, when_hidden);
+    w.app.submit_proof(&id, &VideoState::Live, &live(&w.env));
     assert_eq!(w.app.licence(&id).closed_at, None);
-    assert_eq!(w.app.balance(&id).overtime, 20 * USDC);
+
+    let late = (LIVE_AT + 5 - w.app.licence(&id).ends_at) as i128;
+    assert_eq!(w.app.balance(&id).overtime, 5 * USDC * late / DAY as i128);
+}
+
+#[test]
+fn a_live_proof_cannot_pass_as_gone() {
+    let w = world();
+    let id = overdue(&w, PLATFORM_YOUTUBE, VIDEO);
+    w.env.ledger().set_timestamp(LIVE_AT + 5);
+    assert_eq!(
+        w.app
+            .try_submit_proof(&id, &VideoState::Gone, &live(&w.env)),
+        Err(Ok(Error::InvalidProof))
+    );
 }
 
 #[test]
@@ -94,7 +134,7 @@ fn a_proof_about_another_video_is_refused() {
     let id = overdue(&w, PLATFORM_YOUTUBE, "jNQXAC9IVRw");
     assert_eq!(
         w.app
-            .try_submit_proof(&id, &VideoState::Gone, &claim(&w.env)),
+            .try_submit_proof(&id, &VideoState::Gone, &gone(&w.env)),
         Err(Ok(Error::InvalidProof))
     );
 }
@@ -103,10 +143,10 @@ fn a_proof_about_another_video_is_refused() {
 fn any_edited_field_breaks_the_signature() {
     let w = world();
     let id = overdue(&w, PLATFORM_YOUTUBE, VIDEO);
-    let real = claim(&w.env);
+    let real = gone(&w.env);
     let edited = [
         Claim {
-            timestamp: SIGNED_AT + 1,
+            timestamp: GONE_AT + 1,
             ..real.clone()
         },
         Claim {
@@ -137,10 +177,10 @@ fn any_edited_field_breaks_the_signature() {
 fn an_old_proof_is_refused() {
     let w = world();
     let id = overdue(&w, PLATFORM_YOUTUBE, VIDEO);
-    w.env.ledger().set_timestamp(SIGNED_AT + 601);
+    w.env.ledger().set_timestamp(GONE_AT + 601);
     assert_eq!(
         w.app
-            .try_submit_proof(&id, &VideoState::Gone, &claim(&w.env)),
+            .try_submit_proof(&id, &VideoState::Gone, &gone(&w.env)),
         Err(Ok(Error::StaleProof))
     );
 }
@@ -149,12 +189,12 @@ fn an_old_proof_is_refused() {
 fn a_proof_from_before_the_meter_restarted_cannot_be_replayed() {
     let w = world();
     let id = overdue(&w, PLATFORM_YOUTUBE, VIDEO);
-    w.app.submit_proof(&id, &VideoState::Gone, &claim(&w.env));
+    w.app.submit_proof(&id, &VideoState::Gone, &gone(&w.env));
     w.app.contest(&id, &w.text("https://example.org/ad"));
     w.app.resolve(&id, &true, &0);
     assert_eq!(
         w.app
-            .try_submit_proof(&id, &VideoState::Gone, &claim(&w.env)),
+            .try_submit_proof(&id, &VideoState::Gone, &gone(&w.env)),
         Err(Ok(Error::StaleProof))
     );
 }
@@ -165,7 +205,7 @@ fn youtube_cannot_vouch_for_other_platforms() {
     let id = overdue(&w, PLATFORM_YOUTUBE | PLATFORM_META, VIDEO);
     assert_eq!(
         w.app
-            .try_submit_proof(&id, &VideoState::Gone, &claim(&w.env)),
+            .try_submit_proof(&id, &VideoState::Gone, &gone(&w.env)),
         Err(Ok(Error::ProofNotApplicable))
     );
 }
