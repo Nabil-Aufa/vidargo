@@ -1,7 +1,15 @@
+interface Outcome<T> {
+  isErr(): boolean;
+  unwrapErr(): { message: string };
+  unwrap(): T;
+}
+
 /** What we need from the SDK's assembled transaction, for any result type. */
 export interface Sendable<T> {
+  /** What the simulation returned. */
+  readonly result: Outcome<T>;
   signAndSend(): Promise<{
-    readonly result: { isErr(): boolean; unwrapErr(): { message: string }; unwrap(): T };
+    readonly result: Outcome<T>;
     readonly sendTransactionResponse?: { hash: string };
     readonly getTransactionResponse?: { status: string };
   }>;
@@ -21,6 +29,8 @@ export class TransactionFailed extends Error {
 
 /** Signs, sends and waits. Throws a readable error unless the step succeeded. */
 export async function send<T>(transaction: Sendable<T>): Promise<Sent<T>> {
+  // A refusal the simulation already saw should not reach the signer.
+  if (transaction.result.isErr()) throw new Error(transaction.result.unwrapErr().message);
   const sent = await transaction.signAndSend();
   // Checked before `result`, which the SDK cannot decode for a failed one.
   if (sent.getTransactionResponse?.status === 'FAILED') throw new TransactionFailed();
