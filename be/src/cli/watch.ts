@@ -3,13 +3,23 @@
  * Usage: pnpm watch [--once]
  */
 import { checkLicence } from '../check.ts';
-import { readServiceKeys, senderClient } from '../keys.ts';
+import { readServiceKeys, senderClient, type ServiceKeys } from '../keys.ts';
 
 const INTERVAL_MS = 60_000;
 /** After a failure, leave a licence alone so retries cannot burn proof quota. */
 const COOL_DOWN_MS = 10 * 60_000;
 
-const keys = readServiceKeys();
+/** Without keys the web app still works, so stop quietly instead of failing. */
+function keysOrExit(): ServiceKeys {
+  try {
+    return readServiceKeys();
+  } catch (error) {
+    console.log(`Watcher is off: ${error instanceof Error ? error.message : error}`);
+    process.exit(0);
+  }
+}
+
+const keys = keysOrExit();
 const client = senderClient(keys);
 const retryAt = new Map<number, number>();
 
