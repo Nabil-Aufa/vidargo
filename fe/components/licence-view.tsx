@@ -9,7 +9,7 @@ import Link from 'next/link';
 
 import { dateTime, duration, shortAddress, usdc } from '@/lib/format';
 import { useLicence, useNow } from '@/lib/hooks';
-import { stageOf } from '@/lib/stage';
+import { disputeIsOpen, mediationEndsAt, stageOf } from '@/lib/stage';
 
 import { LicenceActions } from './licence-actions';
 import { Meter, type Readout } from './meter';
@@ -62,8 +62,12 @@ function meterFor(record: LicenceRecord, now: bigint): { main: Readout; readouts
   return { main: { label: 'Overtime owed', value: usdc(reading.overtime) }, readouts };
 }
 
-function clockLine({ licence, balance }: LicenceRecord, now: bigint): string | null {
+function clockLine(record: LicenceRecord, now: bigint): string | null {
+  const { licence, balance } = record;
   if (licence.status !== Status.Active) return null;
+  if (disputeIsOpen(record, now)) {
+    return `The mediator has ${duration(mediationEndsAt(record) - now)} left.`;
+  }
   if (balance.settles_at != null) {
     return now < balance.settles_at ? `Settles in ${duration(balance.settles_at - now)}.` : null;
   }
