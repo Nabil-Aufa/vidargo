@@ -1,0 +1,108 @@
+# StillUp
+
+**License your video to a brand. If it stays up after the term, the meter keeps running.**
+
+Built solo for Stellar Hacks: Full Orbit. Runs on Stellar testnet with Circle's testnet USDC. Not audited.
+
+## The problem
+
+Brands pay creators for the right to run a video for a fixed time, often 30 days. When the time is up, the video often stays online. The creator has to notice it, send an invoice and hope. The brand has little reason to hurry.
+
+StillUp makes lateness cost money by default, like returning a rental car late.
+
+**Who it is for:** creators who sell short videos to brands, and the small agencies that manage them.
+
+**Business model:** 1% of what the creator receives, already enforced by the contract. Later, a subscription for agencies that manage many licences.
+
+**Not proven yet:** no creators or brands have been interviewed. The demand is an assumption.
+
+## How it works
+
+1. The creator sets a fee, a term, an overtime rate and a deposit.
+2. The brand locks the fee and the deposit in USDC, and names the upload on its YouTube channel.
+3. The creator confirms the upload. The term starts and the fee streams to the creator.
+4. After the term, overtime drains the deposit every second until the video comes down or the deposit is used up.
+5. The meter stops in one of two ways:
+   - **By proof**, for YouTube-only licences. Anyone can submit a signed proof that YouTube no longer shows the video. No permission from the brand or creator is needed.
+   - **By report**, for licences that include Facebook, Instagram or TikTok. The brand reports the video down.
+6. A contest window follows. If a proof shows the video is up again, the meter restarts as if it never stopped. The creator can also ask the agreed mediator to rule.
+7. Anyone can settle. The creator gets fee, overtime and any penalty. The brand gets the rest of the deposit.
+
+If the mediator stays silent past their deadline, the closing stands, so money cannot get stuck.
+
+## Why it needs Stellar
+
+- The deposit sits in a contract that neither side controls, and the creator can withdraw earned money at any time.
+- The contract itself checks the proof: it verifies the attestor's signature on-chain with `secp256k1_recover` and only accepts an answer from YouTube's official Data API about this exact video.
+- USDC on Stellar makes a licence of a few dollars worth doing.
+
+## How to run
+
+You need Node 22.19 or newer and pnpm 10.
+
+```sh
+pnpm install
+pnpm dev
+```
+
+Open http://localhost:3000. Browsing licences needs no keys. To sign, use a Stellar wallet set to testnet, such as Freighter. A brand also needs [testnet USDC](https://faucet.circle.com) and a USDC trustline.
+
+### Turn on automatic proofs
+
+Copy `be/.env.example` to `be/.env` and fill in:
+
+| Variable | What it is |
+|---|---|
+| `RECLAIM_ORG_SECRET` | Reclaim organization key that signs proof requests |
+| `YOUTUBE_API_KEY` | YouTube Data API v3 key |
+| `SENDER_SECRET_KEY` | Any funded testnet account. It pays network fees and has no special rights |
+
+`pnpm dev` then also starts a watcher that checks every licence once a minute. Without the keys the watcher switches itself off, and "Check YouTube now" says why.
+
+### See it work without a wallet
+
+```sh
+pnpm rehearse
+```
+
+This deploys a fresh copy of the contract to testnet and plays whole licences with throwaway accounts, in under two minutes. It uses XLM instead of USDC, and seconds instead of days. Without keys it runs the two report scenarios. With keys it adds the two proof scenarios.
+
+To open those licences in the app, start it with `NEXT_PUBLIC_CONTRACT_ID=<the printed contract> pnpm dev`. Amounts will say USDC, but that copy holds XLM.
+
+### Tests
+
+```sh
+pnpm test                 # proof handling, decisions, meter maths
+cd sc && cargo test       # the contract
+```
+
+## On testnet
+
+| What | Where |
+|---|---|
+| Contract | [`CB3NIGFA…F6SZZ3`](https://stellar.expert/explorer/testnet/contract/CB3NIGFAUMMJZGCQTLUA55JYP4O4M2O5NVSB3SCQGBXRLH6OVSF6SZZ3) |
+| Deployment details | [docs/deployments.md](docs/deployments.md) |
+| Real transactions for four full scenarios | [docs/rehearsal.md](docs/rehearsal.md) |
+
+## What is in the repo
+
+| Folder | What it does |
+|---|---|
+| `sc/` | The Soroban contract in Rust, its tests, and the deploy scripts |
+| `be/` | Reads YouTube, makes Reclaim proofs, watches licences |
+| `fe/` | The Next.js app |
+
+## Limits, honestly
+
+- **One upload per licence.** The proof is about the video ID the brand registered. If the brand uploads a second copy elsewhere, the creator must find it and ask the mediator for a penalty.
+- **The creator confirms the content.** Nothing checks automatically that the registered upload is the creator's video.
+- **Facebook, Instagram and TikTok are not checked automatically.** They depend on the brand's report and the creator's right to contest.
+- **Proofs trust Reclaim's attestor.** One attestor key signs what YouTube answered. If it were dishonest or compromised, a false proof could pass. The contest window exists partly for this.
+- **The deposit is the ceiling.** Overtime and penalties can never exceed it.
+- **Private counts as down.** So does deleted. An unlisted video counts as up.
+- **The free Reclaim plan allows 100 proofs a month.** The watcher reads YouTube directly first and only makes a proof when it would change something.
+- **Testnet only.** Mainnet would need an audit first.
+
+## Licence
+
+AGPL-3.0, because `@reclaimprotocol/zk-fetch` uses it. The app uses YouTube API Services: see the [YouTube Terms of Service](https://www.youtube.com/t/terms) and the [Google Privacy Policy](https://policies.google.com/privacy).
