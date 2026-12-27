@@ -1,3 +1,4 @@
+use crate::proof::ProofRules;
 use soroban_sdk::{contracterror, contracttype, Address, String};
 
 /// Surfaces a licence can cover. Stored as a bitmask in `Terms::platforms`.
@@ -87,6 +88,7 @@ pub struct Config {
     pub treasury: Address,
     /// Platform cut of creator payouts, in basis points.
     pub fee_bps: u32,
+    pub proof_rules: ProofRules,
 }
 
 #[contracttype]
@@ -118,4 +120,7 @@ pub enum Error {
     InvalidPenalty = 15,
     InvalidEvidence = 16,
     InvalidConfig = 17,
+    InvalidProof = 18,
+    StaleProof = 19,
+    ProofNotApplicable = 20,
 }

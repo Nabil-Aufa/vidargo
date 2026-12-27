@@ -4,6 +4,7 @@
 
 mod events;
 mod math;
+mod proof;
 mod storage;
 mod types;
 
@@ -12,6 +13,7 @@ mod test;
 
 use soroban_sdk::{contract, contractimpl, token::TokenClient, Address, Env, String};
 
+pub use proof::{Claim, ProofRules, Template, VideoState};
 pub use types::*;
 
 const MAX_AMOUNT: i128 = 1_000_000_000_000_000_000;
@@ -167,6 +169,40 @@ impl LicenceMeter {
             .ok_or(Error::WrongStatus)?
             .require_auth();
         close(&env, id, &mut licence)
+    }
+
+    /// Closes or reopens a licence from a signed YouTube answer. Anyone may
+    /// submit one: the signature decides, not the sender.
+    pub fn submit_proof(env: Env, id: u32, state: VideoState, claim: Claim) -> Result<(), Error> {
+        let mut licence = in_status(&env, id, Status::Active)?;
+        let platforms = licence.terms.platforms;
+        // Evidence must be newer than the meter's last change, so an old
+        // proof cannot undo what happened after it.
+        let since = match state {
+            // YouTube says nothing about copies on other platforms.
+            VideoState::Gone if platforms != PLATFORM_YOUTUBE => {
+                return Err(Error::ProofNotApplicable)
+            }
+            VideoState::Live if platforms & PLATFORM_YOUTUBE == 0 => {
+                return Err(Error::ProofNotApplicable)
+            }
+            VideoState::Gone if licence.closed_at.is_some() => return Err(Error::AlreadyClosed),
+            VideoState::Gone => licence.running_since,
+            VideoState::Live => licence.closed_at.ok_or(Error::NotClosed)?,
+        };
+        if claim.timestamp <= since {
+            return Err(Error::StaleProof);
+        }
+        let rules = storage::config(&env).proof_rules;
+        proof::verify(&env, &rules, &licence.video_id, state, &claim)?;
+        match state {
+            VideoState::Gone => close(&env, id, &mut licence),
+            VideoState::Live => {
+                reopen(&env, id, &mut licence);
+                storage::save(&env, id, &licence);
+                Ok(())
+            }
+        }
     }
 
     /// Creator says the video is still used, or used somewhere the licence
