@@ -33,7 +33,7 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 - [x] Siapkan repo dan alat
 - [ ] Pilih nama proyek (**kamu**)
 - [x] Kunci Reclaim di `be/.env`
-- [ ] Kunci YouTube Data API di `be/.env` (**kamu**)
+- [x] Kunci YouTube Data API di `be/.env`
 - [x] Video YouTube tes
 - [ ] USDC testnet dari faucet Circle (**kamu**, kalau ada CAPTCHA)
 
@@ -51,10 +51,10 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 - [ ] 1.11 Deploy ke testnet dan catat alamat kontraknya
 
 ## 2. BE: pembuat bukti dan pengecek (`be/`)
-- [!] 2.1 Uji: bukti YouTube asli diterima kontrak, bukti palsu ditolak (**penentu**). Tanda tangan asli Reclaim sudah lulus di tes kontrak, tinggal bukti dari YouTube Data API
-- [!] 2.2 Uji: video hidup dan video dihapus/privat bisa dibedakan lewat API resmi (menunggu kunci)
+- [x] 2.1 Uji: bukti YouTube asli diterima kontrak, bukti palsu ditolak (**penentu, lolos 27 Des**)
+- [x] 2.2 Uji: video hidup dan video dihapus/privat bisa dibedakan lewat API resmi
 - [ ] 2.2b Uji dengan video sendiri: embed dimatikan harus tetap terbaca hidup
-- [ ] 2.3 Pembuat bukti "video turun" dan "video hidup lagi"
+- [~] 2.3 Pembuat bukti: "video turun" berhasil, "video hidup lagi" menunggu video tes dibuat Unlisted
 - [ ] 2.4 Pengecek berkala yang membaca lisensi dari blockchain
 - [ ] 2.5 Hemat kuota Reclaim: bukti hanya dibuat saat status berubah
 - [ ] 2.6 Tes dan penanganan gagal
