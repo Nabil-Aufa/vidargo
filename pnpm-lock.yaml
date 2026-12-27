@@ -6,7 +6,9 @@ settings:
 
 importers:
 
-  .:
+  .: {}
+
+  be:
     dependencies:
       '@reclaimprotocol/zk-fetch':
         specifier: 2.2.0

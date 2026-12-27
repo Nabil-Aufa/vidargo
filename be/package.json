@@ -8,8 +8,9 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --test",
-    "prove": "node --env-file=.env src/cli/prove.ts"
+    "test": "node --env-file-if-exists=.env --test",
+    "prove": "node --env-file=.env src/cli/prove.ts",
+    "watch": "node --env-file=.env src/cli/watch.ts"
   },
   "dependencies": {
     "@reclaimprotocol/zk-fetch": "2.2.0",
@@ -18,5 +19,8 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "typescript": "^7.1.2"
+  },
+  "exports": {
+    "./*": "./src/*.ts"
   }
 }
