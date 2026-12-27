@@ -103,24 +103,42 @@ pub enum DataKey {
 #[derive(Clone, Copy, Debug, Eq, PartialEq, PartialOrd, Ord)]
 #[repr(u32)]
 pub enum Error {
+    /// This licence does not exist.
     NotFound = 1,
+    /// This step is not possible at the licence's current stage.
     WrongStatus = 2,
+    /// The terms are incomplete or out of range.
     InvalidTerms = 3,
+    /// That is not a valid YouTube video id for this licence.
     InvalidVideo = 4,
-    NotBrand = 5,
+    /// Creator, brand and mediator must be three different accounts.
     PartiesMustDiffer = 6,
+    /// There is nothing to withdraw yet.
     NothingToWithdraw = 7,
+    /// The meter is already stopped.
     AlreadyClosed = 8,
+    /// The meter is still running.
     NotClosed = 9,
+    /// It is too early to settle.
     TooEarly = 10,
+    /// A dispute is waiting for the mediator.
     DisputeOpen = 11,
+    /// There is no open dispute.
     NoDispute = 12,
+    /// The time to contest this closing is over.
     ContestWindowOver = 13,
+    /// This closing was already contested once.
     AlreadyContested = 14,
+    /// The penalty must fit in the deposit that is left.
     InvalidPenalty = 15,
+    /// Evidence must be between 1 and 300 characters.
     InvalidEvidence = 16,
+    /// The contract configuration is out of range.
     InvalidConfig = 17,
+    /// The proof is not signed for this video and state.
     InvalidProof = 18,
+    /// The proof is too old.
     StaleProof = 19,
+    /// A YouTube proof cannot close or reopen this licence.
     ProofNotApplicable = 20,
 }
