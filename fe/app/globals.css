@@ -165,4 +165,6 @@ input[type='range'] { width: 100%; height: 32px; accent-color: var(--ink); }
   .licences a { grid-template-columns: minmax(0, 1fr); }
   .top nav { order: 3; flex-basis: 100%; }
   .wordmark { margin-right: auto; }
+  .top { column-gap: 12px; }
+  .top button { padding-inline: 12px; }
 }
