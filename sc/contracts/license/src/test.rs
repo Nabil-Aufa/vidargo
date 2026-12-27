@@ -34,6 +34,7 @@ fn world<'a>() -> World<'a> {
         token: sac.address(),
         treasury: treasury.clone(),
         fee_bps: 100,
+        proof_rules: proofs::rules(&env),
     };
     let id = env.register(LicenceMeter, (config,));
     let brand = Address::generate(&env);
@@ -97,4 +98,5 @@ mod authorization;
 mod closing;
 mod disputes;
 mod meter;
+mod proofs;
 mod settlement;
