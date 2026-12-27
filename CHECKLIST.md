@@ -56,40 +56,41 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 - [x] 2.2 Uji: video hidup dan video dihapus/privat bisa dibedakan lewat API resmi
 - [ ] 2.2b Uji dengan video sendiri: embed dimatikan harus tetap terbaca hidup
 - [x] 2.3 Pembuat bukti "video turun" dan "video hidup lagi"
-- [ ] 2.4 Pengecek berkala yang membaca lisensi dari blockchain
-- [ ] 2.5 Hemat kuota Reclaim: bukti hanya dibuat saat status berubah
-- [ ] 2.6 Tes dan penanganan gagal
+- [x] 2.4 Pengecek berkala yang membaca lisensi dari blockchain
+- [x] 2.5 Hemat kuota Reclaim: bukti hanya dibuat saat status berubah
+- [x] 2.6 Tes dan penanganan gagal (15 lulus)
+- [x] 2.7 Gladi resik: 4 alur penuh di testnet dengan akun sekali pakai (`docs/rehearsal.md`, memakai XLM)
 
 ## 3. FE: aplikasi web (`fe/`)
-- [ ] 3.1 Arah desain, warna, dan huruf
-- [ ] 3.2 Hubungkan wallet
-- [ ] 3.3 Kreator: buat penawaran dan konfirmasi video
-- [ ] 3.4 Brand: setujui, kunci dana, lapor sudah turun
-- [ ] 3.5 Halaman lisensi publik dengan argo berjalan
-- [ ] 3.6 Bantahan dan halaman penengah
-- [ ] 3.7 Tampilan HP, status memuat, dan pesan error
-- [ ] 3.8 Semua angka berasal dari blockchain, tanpa data contoh
+- [x] 3.1 Arah desain, warna, dan huruf
+- [~] 3.2 Hubungkan wallet: kodenya siap, belum dicoba dengan wallet asli (**butuh kamu**)
+- [x] 3.3 Kreator: buat penawaran dan konfirmasi video
+- [x] 3.4 Brand: setujui, kunci dana, lapor sudah turun
+- [x] 3.5 Halaman lisensi publik dengan argo berjalan
+- [x] 3.6 Bantahan dan halaman penengah
+- [x] 3.7 Tampilan HP, status memuat, dan pesan error
+- [x] 3.8 Semua angka berasal dari blockchain, tanpa data contoh
 
 ## 4. Uji keseluruhan
-- [ ] 4.1 Alur Rina dan brand jalan penuh di testnet
-- [ ] 4.2 Percobaan curang: video dihidupkan lagi saat masa bantah
-- [ ] 4.3 Simpan hash transaksinya untuk juri
+- [~] 4.1 Alur Rina dan brand jalan penuh di testnet: lolos dengan XLM lewat tombol web, belum dengan USDC (**butuh USDC faucet**)
+- [x] 4.2 Percobaan curang: video dihidupkan lagi saat masa bantah
+- [x] 4.3 Simpan hash transaksinya untuk juri
 - [ ] 4.4 Cek ulang lewat Raven
 
 ## 5. Submit
-- [ ] 5.1 README bahasa Inggris: untuk siapa, cara menjalankan, batasan
-- [ ] 5.2 Jalankan dari clone baru dengan satu perintah
-- [ ] 5.3 Pastikan tidak ada rahasia di seluruh riwayat git
+- [x] 5.1 README bahasa Inggris: untuk siapa, cara menjalankan, batasan
+- [x] 5.2 Jalankan dari clone baru dengan satu perintah
+- [x] 5.3 Pastikan tidak ada rahasia di seluruh riwayat git
 - [ ] 5.4 Repo GitHub publik (**minta izinmu dulu**)
 - [ ] 5.5 Link live (**minta izinmu dulu**)
 - [ ] 5.6 Video demo, opsional
 - [ ] 5.7 Submit di DoraHacks (**minta izinmu dulu**)
 
-## Hasil verifikasi ide (27 Des)
+## Hasil verifikasi ide (diperbarui 28 Des)
 
 | Kriteria | Bobot | Kondisi sekarang |
 |---|---|---|
-| Produk jalan | 30 | Kontrak inti lulus tes, belum ada di testnet. Bukti YouTube belum terbukti |
+| Produk jalan | 30 | Kontrak ada di testnet, bukti YouTube asli diterima, aplikasi web jalan. Belum dicoba dengan USDC dan wallet asli |
 | Inovasi | 25 | Kuat. Belum ditemukan proyek dengan mekanisme yang sama |
 | Kecocokan pasar | 25 | Masalahnya nyata dan ada produk web2, tetapi belum ada wawancara pengguna |
 | Kualitas kode | 20 | Sejalan dengan rencana: tes, commit kecil, README jelas |
