@@ -23,7 +23,7 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 | Tutup di Meta/TikTok | Brand melapor, kreator boleh membantah |
 | Sengketa | Diputus penengah yang disetujui kedua pihak sejak awal |
 | Penengah diam 7 hari | Penutupan dianggap sah, supaya uang tidak terkunci |
-| Video diturunkan lebih awal | Biaya tetap penuh, deposit kembali |
+| Video diturunkan lebih awal | Biaya tetap penuh, deposit kembali setelah masa izin selesai |
 | Potongan platform | 1% dari yang diterima kreator |
 | Durasi demo | Bisa dalam menit, kontraknya tetap sama |
 
@@ -32,26 +32,27 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 - [x] Cek ulang kemiripan dengan peserta lain dan Raven (27 Des)
 - [x] Siapkan repo dan alat
 - [ ] Pilih nama proyek (**kamu**)
-- [ ] App ID dan Secret Reclaim, diisi sendiri ke `be/.env` (**kamu**)
+- [ ] Organization token Reclaim (`rorg_...`), diisi sendiri ke `be/.env` (**kamu**)
 - [ ] Video YouTube tes yang boleh dihapus (**kamu**)
 - [ ] USDC testnet dari faucet Circle (**kamu**, kalau ada CAPTCHA)
 
 ## 1. SC: smart contract (`sc/`)
 - [x] 1.1 Kerangka kontrak bisa di-build
-- [ ] 1.2 Kreator membuat penawaran, brand membatalkan atau mengunci dana
-- [ ] 1.3 Kreator mengonfirmasi video yang didaftarkan, lalu masa izin mulai
-- [ ] 1.4 Biaya mengalir dan bisa ditarik kreator
-- [ ] 1.5 Argo denda dengan batas deposit
-- [ ] 1.6 Tutup lewat laporan brand, ditambah masa bantah
-- [ ] 1.7 Sengketa dan putusan penengah
-- [ ] 1.8 Pembagian uang akhir dan potongan platform
-- [ ] 1.9 Tutup dan buka lagi lewat bukti Reclaim
-- [ ] 1.10 Tes: alur normal, kecurangan, dan total uang selalu pas
+- [x] 1.2 Kreator membuat penawaran, brand membatalkan atau mengunci dana
+- [x] 1.3 Kreator mengonfirmasi video yang didaftarkan, lalu masa izin mulai
+- [x] 1.4 Biaya mengalir dan bisa ditarik kreator
+- [x] 1.5 Argo denda dengan batas deposit
+- [x] 1.6 Tutup lewat laporan brand, ditambah masa bantah
+- [x] 1.7 Sengketa dan putusan penengah
+- [x] 1.8 Pembagian uang akhir dan potongan platform
+- [!] 1.9 Tutup dan buka lagi lewat bukti Reclaim (menunggu contoh bukti asli dari 2.1)
+- [~] 1.10 Tes: alur normal, kecurangan, dan total uang selalu pas (29 lulus, tinggal bagian bukti)
 - [ ] 1.11 Deploy ke testnet dan catat alamat kontraknya
 
 ## 2. BE: pembuat bukti dan pengecek (`be/`)
-- [ ] 2.1 Uji: bukti YouTube asli diterima kontrak, bukti palsu ditolak (**penentu**)
-- [ ] 2.2 Uji: video hidup, dihapus, privat, dan embed dimatikan harus bisa dibedakan
+- [!] 2.1 Uji: bukti YouTube asli diterima kontrak, bukti palsu ditolak (**penentu**, skrip siap, menunggu token)
+- [x] 2.2 Uji: video hidup, dihapus, dan privat bisa dibedakan
+- [ ] 2.2b Uji dengan video sendiri: embed dimatikan harus tetap terbaca hidup
 - [ ] 2.3 Pembuat bukti "video turun" dan "video hidup lagi"
 - [ ] 2.4 Pengecek berkala yang membaca lisensi dari blockchain
 - [ ] 2.5 Hemat kuota Reclaim: bukti hanya dibuat saat status berubah
@@ -81,6 +82,23 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 - [ ] 5.5 Link live (**minta izinmu dulu**)
 - [ ] 5.6 Video demo, opsional
 - [ ] 5.7 Submit di DoraHacks (**minta izinmu dulu**)
+
+## Hasil verifikasi ide (27 Des)
+
+| Kriteria | Bobot | Kondisi sekarang |
+|---|---|---|
+| Produk jalan | 30 | Kontrak inti lulus tes, belum ada di testnet. Bukti YouTube belum terbukti |
+| Inovasi | 25 | Kuat. Belum ditemukan proyek dengan mekanisme yang sama |
+| Kecocokan pasar | 25 | Masalahnya nyata dan ada produk web2, tetapi belum ada wawancara pengguna |
+| Kualitas kode | 20 | Sejalan dengan rencana: tes, commit kecil, README jelas |
+
+Tetangga terdekat: CrewReturn (bagi pengembalian deposit studio), StemProof (cek hak pakai musik), Blendlord (deposit sewa rumah), ClipPay (bayar per tayangan).
+
+## Temuan teknis
+- Reclaim tidak mau menandatangani jawaban error, jadi kita membaca endpoint player YouTube yang selalu menjawab 200.
+- Endpoint itu tidak didokumentasikan resmi dan bisa berubah. Laporan brand tetap ada sebagai jalan kedua.
+- Kuota gratis Reclaim: 100 zkFetch per bulan, setiap percobaan dihitung.
+- `@reclaimprotocol/zk-fetch` berlisensi AGPL-3.0, jadi repo ini ikut AGPL-3.0.
 
 ## Cadangan
 - Kalau 2.1 gagal: YouTube memakai cara laporan brand dan masa bantah, dan README menjelaskannya apa adanya.
