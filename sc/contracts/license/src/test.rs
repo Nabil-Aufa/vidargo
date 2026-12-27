@@ -1,7 +1,7 @@
 extern crate std;
 
 use soroban_sdk::{
-    testutils::{Address as _, Ledger},
+    testutils::{Address as _, IssuerFlags, Ledger},
     token::{StellarAssetClient, TokenClient},
     Address, Env, String,
 };
@@ -27,6 +27,8 @@ fn world<'a>() -> World<'a> {
     env.mock_all_auths();
     env.ledger().set_timestamp(T0);
     let sac = env.register_stellar_asset_contract_v2(Address::generate(&env));
+    // Lets a test freeze an account, as a real issuer could.
+    sac.issuer().set_flag(IssuerFlags::RevocableFlag);
     let treasury = Address::generate(&env);
     let config = Config {
         token: sac.address(),
@@ -85,4 +87,14 @@ impl World<'_> {
     }
 }
 
+/// Net amount after the 1% platform cut.
+fn net(gross: i128) -> i128 {
+    gross - gross / 100
+}
+
 mod agreeing;
+mod authorization;
+mod closing;
+mod disputes;
+mod meter;
+mod settlement;

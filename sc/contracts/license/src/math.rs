@@ -22,6 +22,13 @@ pub fn settles_at(licence: &Licence) -> Option<u64> {
         .map(|closed| (closed + licence.terms.challenge_secs).max(licence.ends_at))
 }
 
+/// A dispute the mediator ignored past the deadline no longer blocks anything.
+pub fn dispute_is_open(licence: &Licence, now: u64) -> bool {
+    licence
+        .disputed_at
+        .is_some_and(|opened| now < opened + licence.terms.mediation_secs)
+}
+
 pub fn balance(licence: &Licence, now: u64) -> Balance {
     let started = matches!(licence.status, Status::Active | Status::Settled);
     if !started {
