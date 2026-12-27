@@ -5,9 +5,9 @@ import { proveVideoState } from '../prover.ts';
 import { readVideoState } from '../youtube.ts';
 
 const videoId = process.argv[2];
-const orgToken = process.env.RECLAIM_ORG_TOKEN;
+const orgToken = process.env.RECLAIM_ORG_SECRET;
 if (!videoId) throw new Error('Usage: pnpm prove <youtube video id>');
-if (!orgToken) throw new Error('RECLAIM_ORG_TOKEN is empty. See .env.example.');
+if (!orgToken) throw new Error('RECLAIM_ORG_SECRET is empty. See .env.example.');
 
 const state = await readVideoState(videoId);
 if (!state) throw new Error('YouTube gave an answer that matches no known state. No quota used.');
