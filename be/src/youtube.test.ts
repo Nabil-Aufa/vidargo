@@ -1,24 +1,26 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { classify, playerBody, readVideoState } from './youtube.ts';
+import { classify, readVideoState, videoUrl } from './youtube.ts';
 
-test('reads real video states from YouTube', async () => {
+const apiKey = process.env.YOUTUBE_API_KEY;
+
+test('reads real video states from YouTube', { skip: !apiKey && 'YOUTUBE_API_KEY not set' }, async () => {
   const [live, removed, hidden] = await Promise.all([
-    readVideoState('jNQXAC9IVRw'),
-    readVideoState('6SJNVb0GnPI'),
-    readVideoState('yZIXLfi8CZQ'),
+    readVideoState(apiKey!, 'jNQXAC9IVRw'),
+    readVideoState(apiKey!, '6SJNVb0GnPI'),
+    readVideoState(apiKey!, 'yZIXLfi8CZQ'),
   ]);
   assert.equal(live, 'live');
-  assert.equal(removed, 'removed');
-  assert.equal(hidden, 'private');
+  assert.equal(removed, 'gone');
+  assert.equal(hidden, 'gone');
 });
 
-test('a sign-in wall is not mistaken for a private video', () => {
-  const wall = '"playabilityStatus":{"status":"LOGIN_REQUIRED","reason":"Sign in to confirm"';
-  assert.equal(classify(wall), null);
+test('an answer without a result count proves nothing', () => {
+  assert.equal(classify('{"error":{"code":403}}'), null);
 });
 
 test('refuses ids that could change the request', () => {
-  assert.throws(() => playerBody('abc","x":"1'));
+  assert.throws(() => videoUrl('jNQXAC9IVR&'));
+  assert.throws(() => videoUrl('jNQXAC9IVRw,yZIXLfi8CZQ'));
 });

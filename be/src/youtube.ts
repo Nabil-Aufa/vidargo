@@ -1,51 +1,45 @@
 /**
- * What YouTube says about a video, read from the player endpoint. It answers
- * 200 for live, private and removed videos, which matters because an attestor
- * refuses to sign anything but a 2xx response.
+ * Whether a video can be watched, read from the official YouTube Data API.
+ * `videos.list` leaves deleted and private videos out of `items` and still
+ * answers successfully, which matters because a Reclaim attestor refuses to
+ * sign anything but a 2xx response.
  */
 
-export type VideoState = 'live' | 'removed' | 'private';
-
-export const PLAYER_URL = 'https://www.youtube.com/youtubei/v1/player?prettyPrint=false';
+export type VideoState = 'live' | 'gone';
 
 const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 
-export function playerBody(videoId: string): string {
+/** The id comes last so a contract can rebuild the signed request around it. */
+export function videoUrl(videoId: string): string {
   if (!VIDEO_ID.test(videoId)) throw new Error(`Not a YouTube video id: ${videoId}`);
-  return (
-    `{"videoId":"${videoId}","context":{"client":` +
-    '{"clientName":"WEB","clientVersion":"2.20261201.00.00","hl":"en"}}}'
-  );
+  return `https://www.googleapis.com/youtube/v3/videos?part=id&id=${videoId}`;
 }
 
-/**
- * Text that must appear in the response for each state.
- * - `live` ignores the playback status: this client gets UNPLAYABLE even for
- *   public videos, but `videoDetails` is only sent for videos that exist.
- * - `private` includes the reason, because LOGIN_REQUIRED alone is also what
- *   YouTube sends for age checks and suspected bots.
- */
+/** The key travels in a header so it never becomes part of a public proof. */
+export function keyHeader(apiKey: string): Record<string, string> {
+  return { 'x-goog-api-key': apiKey };
+}
+
+/** Text that must appear in the response for each state. */
 export const MARKERS: Record<VideoState, string> = {
-  live: '"videoDetails":{"videoId":"',
-  removed: '"playabilityStatus":{"status":"ERROR"',
-  private: '"playabilityStatus":{"status":"LOGIN_REQUIRED","reason":"Private video"',
+  live: '"totalResults": 1',
+  gone: '"totalResults": 0',
 };
 
-/** Returns null when the response matches no state, or more than one. */
+/** Returns null when the answer matches neither state, or both. */
 export function classify(response: string): VideoState | null {
-  const states = (Object.keys(MARKERS) as VideoState[]).filter((state) =>
-    response.includes(MARKERS[state]),
-  );
-  return states.length === 1 ? states[0]! : null;
+  const live = response.includes(MARKERS.live);
+  const gone = response.includes(MARKERS.gone);
+  if (live === gone) return null;
+  return live ? 'live' : 'gone';
 }
 
-export async function readVideoState(videoId: string): Promise<VideoState | null> {
-  const response = await fetch(PLAYER_URL, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: playerBody(videoId),
+export async function readVideoState(apiKey: string, videoId: string): Promise<VideoState | null> {
+  const response = await fetch(videoUrl(videoId), {
+    headers: keyHeader(apiKey),
     signal: AbortSignal.timeout(15_000),
   });
-  if (!response.ok) throw new Error(`YouTube answered ${response.status}`);
-  return classify(await response.text());
+  const body = await response.text();
+  if (!response.ok) throw new Error(`YouTube Data API answered ${response.status}: ${body}`);
+  return classify(body);
 }
