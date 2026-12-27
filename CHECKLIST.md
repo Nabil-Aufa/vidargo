@@ -75,7 +75,7 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 - [~] 4.1 Alur Rina dan brand jalan penuh di testnet: lolos dengan XLM lewat tombol web, belum dengan USDC (**butuh USDC faucet**)
 - [x] 4.2 Percobaan curang: video dihidupkan lagi saat masa bantah
 - [x] 4.3 Simpan hash transaksinya untuk juri
-- [ ] 4.4 Cek ulang lewat Raven
+- [x] 4.4 Cek ulang lewat Raven (28 Des, 6 topik): belum ditemukan mekanisme yang sama. Ulangi sebelum submit
 
 ## 5. Submit
 - [x] 5.1 README bahasa Inggris: untuk siapa, cara menjalankan, batasan
@@ -95,7 +95,7 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 | Kecocokan pasar | 25 | Masalahnya nyata dan ada produk web2, tetapi belum ada wawancara pengguna |
 | Kualitas kode | 20 | Sejalan dengan rencana: tes, commit kecil, README jelas |
 
-Tetangga terdekat: CrewReturn (bagi pengembalian deposit studio), StemProof (cek hak pakai musik), Blendlord (deposit sewa rumah), ClipPay (bayar per tayangan).
+Tetangga terdekat: CrewReturn (bagi pengembalian deposit studio), StemProof (cek hak pakai musik), Blendlord (deposit sewa rumah), ClipPay (bayar per tayangan), Early (bukti Reclaim untuk konten yang ditemukan lebih awal), Witness (uang cair setelah syarat terbukti).
 
 ## Temuan teknis
 - Reclaim tidak mau menandatangani jawaban error, jadi butuh jawaban sukses untuk video yang sudah hilang.
