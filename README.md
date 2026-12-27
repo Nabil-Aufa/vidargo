@@ -45,7 +45,7 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:3000. Browsing licences needs no keys. To sign, use a Stellar wallet set to testnet, such as Freighter. A brand also needs [testnet USDC](https://faucet.circle.com) and a USDC trustline.
+Open http://localhost:3000. Browsing licences needs no keys. To sign, use a Stellar wallet set to testnet, such as Varial (formerly Freighter). A brand also needs [testnet USDC](https://faucet.circle.com) and a USDC trustline.
 
 ### Turn on automatic proofs
 
