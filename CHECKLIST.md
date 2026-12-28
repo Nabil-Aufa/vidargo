@@ -80,8 +80,8 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 - [x] 3.10 Design token: warna, huruf, jarak, sudut, gerak (light dan dark, disetujui 28 Des)
 - [x] 3.10b Ilustrasi benda dari kode, satu untuk tiap tahap (`design/illustrations/`, disetujui 28 Des)
 - [x] 3.11 Komponen dasar: tombol, kolom isian, label status, penunjuk uang berjalan
-- [~] 3.12 Desain layar satu per satu: Home, Licence, New licence, state sistem, HP
-- [ ] 3.13 Terapkan ke `fe/`, tes ulang semua alur, lalu deploy
+- [x] 3.12 Desain layar Home, Licence, New licence (disetujui); state lain dan HP dibuat langsung di kode
+- [~] 3.13 Terapkan ke `fe/`: kode selesai; tersisa tinjauan kamu di browser, tes dengan wallet asli (3.2), lalu deploy
   - Tombol Withdraw menampilkan jumlah bersih, dengan keterangan potongan platform 1%
 
 ## 4. Uji keseluruhan

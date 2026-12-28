@@ -86,6 +86,8 @@ This deploys a fresh copy of the contract to testnet and plays whole licences wi
 
 To open those licences in the app, start it with `NEXT_PUBLIC_CONTRACT_ID=<the printed contract> pnpm dev`. Amounts will say USDC, but that copy holds XLM.
 
+The landing page is `/` and the app is `/app`. To give the app its own address, build with `NEXT_PUBLIC_APP_ORIGIN=https://<app address>`; old `/new` and `/licence/<id>` links then redirect there.
+
 ### Tests
 
 ```sh
