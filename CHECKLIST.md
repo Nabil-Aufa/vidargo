@@ -79,9 +79,10 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
   - Landing dan app dipisah: landing di domain utama, app di subdomain sendiri. App dikerjakan dulu
 - [x] 3.10 Design token: warna, huruf, jarak, sudut, gerak (light dan dark, disetujui 28 Des)
 - [x] 3.10b Ilustrasi benda dari kode, satu untuk tiap tahap (`design/illustrations/`, disetujui 28 Des)
-- [~] 3.11 Komponen dasar: tombol, kolom isian, label status, penunjuk uang berjalan
-- [ ] 3.12 Desain layar satu per satu: Home, Licence, New licence, state sistem, HP
+- [x] 3.11 Komponen dasar: tombol, kolom isian, label status, penunjuk uang berjalan
+- [~] 3.12 Desain layar satu per satu: Home, Licence, New licence, state sistem, HP
 - [ ] 3.13 Terapkan ke `fe/`, tes ulang semua alur, lalu deploy
+  - Tombol Withdraw menampilkan jumlah bersih, dengan keterangan potongan platform 1%
 
 ## 4. Uji keseluruhan
 - [x] 4.1 Alur Rina dan brand jalan penuh di testnet: dengan XLM lewat tombol web, dengan USDC lewat skrip (`docs/deployments.md`)
