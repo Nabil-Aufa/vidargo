@@ -26,3 +26,8 @@ export async function readLicences(
   const records = await Promise.all(ids.map((id) => readLicence(id, client)));
   return records.filter((record) => record !== null);
 }
+
+/** The platform's cut in hundredths of a percent, as set in the contract. */
+export async function readFeeBps(client: Client = contractClient()): Promise<number> {
+  return (await client.config()).result.fee_bps;
+}

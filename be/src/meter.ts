@@ -2,7 +2,8 @@
  * The contract's money rules, so an interface can tick every second between
  * reads. The contract stays the only source for what is actually paid.
  */
-import { Status, type Licence } from './contract/bindings.ts';
+import type { Licence } from './contract/bindings.ts';
+import { Status } from './contract/status.ts';
 
 export interface MeterTerms {
   fee: bigint;
@@ -22,6 +23,11 @@ export function feeEarned(terms: MeterTerms, elapsed: bigint): bigint {
 export function overtimeOwed(terms: MeterTerms, late: bigint, penalty = 0n): bigint {
   const owed = (terms.overtime_rate * atLeastZero(late)) / terms.period_secs;
   return min(owed, terms.deposit - penalty);
+}
+
+/** What reaches the creator once the contract has taken the platform's cut. */
+export function netOfPlatformFee(gross: bigint, feeBps: number): bigint {
+  return gross - (gross * BigInt(feeBps)) / 10_000n;
 }
 
 export interface Reading {

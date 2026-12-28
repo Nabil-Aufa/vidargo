@@ -1,4 +1,4 @@
-import { Status } from './contract/bindings.ts';
+import { Status } from './contract/status.ts';
 import type { LicenceRecord } from './licences.ts';
 import type { VideoState } from './youtube.ts';
 

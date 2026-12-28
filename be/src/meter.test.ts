@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { Status, type Licence } from './contract/bindings.ts';
-import { readMeter } from './meter.ts';
+import { netOfPlatformFee, readMeter } from './meter.ts';
 
 const DAY = 86_400n;
 const USDC = 10_000_000n;
@@ -42,4 +42,10 @@ test('a stopped meter stays where it stopped', () => {
 
 test('a penalty leaves less deposit for overtime', () => {
   assert.equal(readMeter(licence({ penalty: 15n * USDC }), 100n * DAY).overtime, 35n * USDC);
+});
+
+test('takes the platform cut the way the contract does', () => {
+  assert.equal(netOfPlatformFee(1_421_875_000n, 100), 1_407_656_250n);
+  // The contract rounds its own cut down, so tiny amounts are free of it.
+  assert.equal(netOfPlatformFee(99n, 100), 99n);
 });
