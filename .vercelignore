@@ -1,0 +1,9 @@
+# The web app needs only fe/, be/ and the workspace files.
+sc
+docs
+node_modules
+.next
+.env
+.env.*
+.proofs
+*.tsbuildinfo
