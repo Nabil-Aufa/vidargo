@@ -6,6 +6,28 @@ export function usdc(amount: bigint): string {
   return `${cents / 100n}.${String(cents % 100n).padStart(2, '0')}`;
 }
 
+/** Four decimals, for a number that should be seen moving. */
+export function usdcFine(amount: bigint): string {
+  const parts = (amount < 0n ? 0n : amount) / (UNIT / 10_000n);
+  return `${parts / 10_000n}.${String(parts % 10_000n).padStart(4, '0')}`;
+}
+
+const PERIODS: Record<string, string> = { 86400: 'day', 3600: 'hour', 60: 'minute', 1: 'second' };
+
+/** "day" for a round period, "2 d" for any other. */
+export function perPeriod(seconds: bigint): string {
+  return PERIODS[String(seconds)] ?? duration(seconds);
+}
+
+/** "30 days" for a whole number of one unit, for use in sentences. */
+export function inWords(seconds: bigint): string {
+  for (const [size, name] of Object.entries(PERIODS).sort(([a], [b]) => Number(b) - Number(a))) {
+    const count = seconds / BigInt(size);
+    if (count > 0n && seconds % BigInt(size) === 0n) return `${count} ${name}${count === 1n ? '' : 's'}`;
+  }
+  return duration(seconds);
+}
+
 /** Parses "12.5" into the token's smallest unit, or null if it is not an amount. */
 export function parseUsdc(text: string): bigint | null {
   const match = /^(\d{1,9})(?:\.(\d{1,7}))?$/.exec(text.trim());

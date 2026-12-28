@@ -6,10 +6,12 @@ export const metadata: Metadata = { title: 'New licence' };
 
 export default function NewLicence() {
   return (
-    <section className="narrow">
-      <h1>New licence</h1>
-      <p>You are the creator. Set the terms, then send the link to the brand.</p>
+    <>
+      <header className="page-head">
+        <h1>New licence</h1>
+        <p className="lead">Set the terms. You get a link to send to the brand.</p>
+      </header>
       <OfferForm />
-    </section>
+    </>
   );
 }

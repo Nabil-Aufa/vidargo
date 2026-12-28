@@ -1,7 +1,7 @@
 'use client';
 
-import { contractClient, NETWORK } from 'be/contract/network';
 import type { Client } from 'be/contract/bindings';
+import { NETWORK } from 'be/contract/deployment';
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 interface Wallet {
@@ -39,15 +39,30 @@ const loadKit = (() => {
     })());
 })();
 
+/** Set while a wallet is connected, so other visitors never download the kit. */
+const REMEMBER = 'wallet-connected';
+
+/** A client that signs with this address. Loads the Stellar SDK. */
+async function signingClient(address: string): Promise<Client> {
+  const { contractClient } = await import('be/contract/network');
+  return contractClient({
+    publicKey: address,
+    signTransaction: async (xdr) =>
+      (await loadKit()).signTransaction(xdr, { networkPassphrase: NETWORK.passphrase, address }),
+  });
+}
+
 export function WalletProvider({ children }: { children: ReactNode }) {
-  const [address, setAddress] = useState<string | null>(null);
+  const [wallet, setWallet] = useState<{ address: string; client: Client } | null>(null);
 
   // The kit remembers the last wallet; pick it up again after a reload.
   useEffect(() => {
+    if (!localStorage.getItem(REMEMBER)) return;
     let active = true;
     loadKit()
       .then((kit) => kit.getAddress())
-      .then(({ address: known }) => active && setAddress(known))
+      .then(async ({ address }) => ({ address, client: await signingClient(address) }))
+      .then((known) => active && setWallet(known))
       .catch(() => undefined);
     return () => {
       active = false;
@@ -56,34 +71,21 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 
   const connect = useCallback(async () => {
     const kit = await loadKit();
-    const { address: chosen } = await kit.authModal();
-    setAddress(chosen);
-    return chosen;
+    const { address } = await kit.authModal();
+    setWallet({ address, client: await signingClient(address) });
+    localStorage.setItem(REMEMBER, '1');
+    return address;
   }, []);
 
   const disconnect = useCallback(async () => {
+    localStorage.removeItem(REMEMBER);
     await (await loadKit()).disconnect();
-    setAddress(null);
+    setWallet(null);
   }, []);
 
-  const client = useMemo(
-    () =>
-      address
-        ? contractClient({
-            publicKey: address,
-            signTransaction: async (xdr) =>
-              (await loadKit()).signTransaction(xdr, {
-                networkPassphrase: NETWORK.passphrase,
-                address,
-              }),
-          })
-        : null,
-    [address],
-  );
-
   const value = useMemo(
-    () => ({ address, connect, disconnect, client }),
-    [address, connect, disconnect, client],
+    () => ({ address: wallet?.address ?? null, client: wallet?.client ?? null, connect, disconnect }),
+    [wallet, connect, disconnect],
   );
   return <WalletContext value={value}>{children}</WalletContext>;
 }

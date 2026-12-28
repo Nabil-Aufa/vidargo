@@ -1,24 +1,38 @@
 'use client';
 
-import { Status } from 'be/contract/bindings';
-import { NETWORK } from 'be/contract/network';
+import { NETWORK } from 'be/contract/deployment';
+import { Status } from 'be/contract/status';
 import { PLATFORM } from 'be/decide';
 import type { LicenceRecord } from 'be/licences';
-import { readMeter } from 'be/meter';
+import { netOfPlatformFee, readMeter } from 'be/meter';
+import type { ReactNode } from 'react';
+
+import { dateTime, duration, inWords, perPeriod, shortAddress, usdc, usdcFine } from '@/lib/format';
+import { useFeeBps, useLicence, useNow } from '@/lib/hooks';
+import { APP_HOME } from '@/lib/site';
+import { clockOf, stageOf, type StageKey } from '@/lib/stage';
 import Link from 'next/link';
 
-import { dateTime, duration, shortAddress, usdc } from '@/lib/format';
-import { useLicence, useNow } from '@/lib/hooks';
-import { disputeIsOpen, mediationEndsAt, stageOf } from '@/lib/stage';
+import { Art } from './art';
+import { Chip } from './chip';
+import { Icon } from './icon';
+import { ContestForm, LicenceActions, useActions } from './licence-actions';
+import { Money } from './money';
+import { Timeline } from './timeline';
 
-import { LicenceActions } from './licence-actions';
-import { Meter, type Readout } from './meter';
+function External({ href, children, title }: { href: string; children: ReactNode; title?: string }) {
+  return (
+    <a href={href} title={title}>
+      {children} <Icon name="external" size={18} />
+    </a>
+  );
+}
 
 function Account({ address }: { address: string }) {
   return (
-    <a href={`${NETWORK.explorer}/account/${address}`} title={address}>
+    <External href={`${NETWORK.explorer}/account/${address}`} title={address}>
       {shortAddress(address)}
-    </a>
+    </External>
   );
 }
 
@@ -41,162 +55,277 @@ function Evidence({ text }: { text: string }) {
   );
 }
 
-function meterFor(record: LicenceRecord, now: bigint): { main: Readout; readouts: Readout[] } {
+interface Figures {
+  label: string;
+  value: string;
+  note: string;
+  readouts: [label: string, value: string][];
+}
+
+/** The big number of each stage and the smaller ones under it. */
+function figuresOf(record: LicenceRecord, stage: StageKey, now: bigint, feeBps: number | null): Figures {
   const { licence } = record;
   const { terms } = licence;
-  if (licence.status !== Status.Active && licence.status !== Status.Settled) {
+  const total = usdc(terms.fee + terms.deposit);
+  const parts = `${usdc(terms.fee)} fee and ${usdc(terms.deposit)} deposit`;
+  if (stage === 'offer') return { label: 'The brand locks', value: total, note: parts, readouts: [] };
+  if (stage === 'funded') return { label: 'Locked by the brand', value: total, note: parts, readouts: [] };
+  if (stage === 'cancelled') return { label: 'It would have locked', value: total, note: parts, readouts: [] };
+
+  const { feeEarned, overtime, penalty, refund } = readMeter(licence, now);
+  const rate = `${usdc(terms.overtime_rate)} USDC per ${perPeriod(terms.period_secs)}`;
+  const penalties: Figures['readouts'] = penalty > 0n ? [['Penalty', usdc(penalty)]] : [];
+  if (stage === 'term') {
     return {
-      main: { label: 'Fee', value: usdc(terms.fee) },
+      label: 'Fee earned',
+      value: usdcFine(feeEarned),
+      note: `Of ${usdc(terms.fee)} USDC, streaming until the term ends`,
       readouts: [
-        { label: 'Deposit', value: usdc(terms.deposit) },
-        { label: 'Overtime', value: `${usdc(terms.overtime_rate)} / ${duration(terms.period_secs)}` },
+        ['Term ends in', duration(licence.ends_at - now)],
+        ['Deposit locked', usdc(refund)],
+        ...penalties,
       ],
     };
   }
-  const reading = readMeter(licence, now);
-  const readouts = [
-    { label: 'Fee earned', value: usdc(reading.feeEarned) },
-    { label: licence.status === Status.Settled ? 'Back to brand' : 'Deposit left', value: usdc(reading.refund) },
+  if (stage === 'settled') {
+    const gross = feeEarned + overtime + penalty;
+    return {
+      label: 'To the creator',
+      value: usdc(feeBps === null ? gross : netOfPlatformFee(gross, feeBps)),
+      note: feeBps === null ? 'Before the platform fee' : `After the ${feeBps / 100}% platform fee`,
+      readouts: [['Overtime paid', usdc(overtime)], ['Back to the brand', usdc(refund)], ...penalties],
+    };
+  }
+  const readouts: Figures['readouts'] = [
+    ['Fee earned', usdc(feeEarned)],
+    ['Deposit left', usdc(refund)],
+    ...penalties,
   ];
-  if (reading.penalty > 0n) readouts.push({ label: 'Penalty', value: usdc(reading.penalty) });
-  return { main: { label: 'Overtime owed', value: usdc(reading.overtime) }, readouts };
+  if (stage === 'overtime' && refund > 0n) {
+    readouts.push(['Deposit runs out in', duration((refund * terms.period_secs) / terms.overtime_rate)]);
+  }
+  return {
+    label: 'Overtime owed',
+    value: usdcFine(overtime),
+    note: stage === 'overtime' && refund > 0n ? `${rate} until the video comes down` : `At ${rate}`,
+    readouts,
+  };
 }
 
-function clockLine(record: LicenceRecord, now: bigint): string | null {
-  const { licence, balance } = record;
-  if (licence.status !== Status.Active) return null;
-  if (disputeIsOpen(record, now)) {
-    return `The mediator has ${duration(mediationEndsAt(record) - now)} left.`;
-  }
-  if (balance.settles_at != null) {
-    return now < balance.settles_at ? `Settles in ${duration(balance.settles_at - now)}.` : null;
-  }
-  return now < licence.ends_at
-    ? `Term ends in ${duration(licence.ends_at - now)}.`
-    : `Over by ${duration(now - licence.ends_at)}.`;
+/** What follows, for someone who has never seen a licence. */
+function nextSteps(record: LicenceRecord, stage: StageKey): [title: string, text: string][] {
+  const { terms } = record.licence;
+  const contest = inWords(terms.challenge_secs);
+  const rate = `${usdc(terms.overtime_rate)} USDC per ${perPeriod(terms.period_secs)}`;
+  const down: [string, string] =
+    terms.platforms === PLATFORM.youtube
+      ? ['The video comes down', 'A signed proof from YouTube stops the meter. The brand can also report it.']
+      : ['The brand reports it is down', 'That stops the meter on every platform at once.'];
+  const window: [string, string] = [
+    `The creator has ${contest} to contest`,
+    'If the video is still in use, the meter restarts as if it never stopped.',
+  ];
+  const split: [string, string] = [
+    'The money splits',
+    'The creator keeps the fee and the overtime. The brand gets the rest of the deposit.',
+  ];
+  const late: [string, string] = ['The term ends', `If the video is still up, overtime starts at ${rate}.`];
+  const steps: Record<StageKey, [string, string][]> = {
+    offer: [
+      ['A brand accepts', 'It locks the fee and the deposit in one step.'],
+      ['The creator confirms the video', 'That starts the term, and the fee begins to stream.'],
+      late,
+    ],
+    funded: [['The creator confirms the video', 'That starts the term, and the fee begins to stream.'], late, down],
+    term: [late, down, window],
+    overtime: [down, window, split],
+    stopped: [window, split],
+    dispute: [
+      ['The mediator rules', 'Either the meter runs on, or the closing stands. They can add a penalty.'],
+      split,
+    ],
+    ready: [split],
+    settled: [],
+    cancelled: [],
+  };
+  return steps[stage];
+}
+
+function Message({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="empty">
+      <Art name="offer" />
+      <h1>{title}</h1>
+      {children}
+    </div>
+  );
+}
+
+function Loaded({ record, now, refresh }: { record: LicenceRecord; now: bigint; refresh(): Promise<void> }) {
+  const actions = useActions(refresh);
+  const feeBps = useFeeBps();
+  const { licence } = record;
+  const { terms } = licence;
+  const stage = stageOf(record, now);
+  const figures = figuresOf(record, stage.key, now, feeBps);
+  const steps = nextSteps(record, stage.key);
+  const started = licence.starts_at > 0n;
+
+  return (
+    <>
+      <section className="hero" data-stage={stage.key}>
+        <Art name={stage.art} />
+        <div className="hero-text">
+          <Chip stage={stage} />
+          <h1>{terms.title}</h1>
+          <p>
+            {stage.summary} {stage.key === 'dispute' && `${clockOf(record, now)}.`}
+          </p>
+          <div>
+            <p>{figures.label}</p>
+            <Money value={figures.value} />
+            <p>{figures.note}</p>
+          </div>
+          <LicenceActions record={record} now={now} actions={actions} />
+        </div>
+      </section>
+
+      {started && <Timeline record={record} now={now} />}
+      {figures.readouts.length > 0 && (
+        <dl className="readouts">
+          {figures.readouts.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      <div className="columns">
+        <section>
+          <h2>The agreement</h2>
+          <dl className="facts">
+            <div>
+              <dt>Creator</dt>
+              <dd>
+                <Account address={licence.creator} />
+              </dd>
+            </div>
+            <div>
+              <dt>Brand</dt>
+              <dd>{licence.brand ? <Account address={licence.brand} /> : 'Nobody yet'}</dd>
+            </div>
+            <div>
+              <dt>Mediator</dt>
+              <dd>
+                <Account address={terms.mediator} />
+              </dd>
+            </div>
+            {licence.video_id && (
+              <div>
+                <dt>Upload</dt>
+                <dd>
+                  <External href={`https://www.youtube.com/watch?v=${licence.video_id}`}>
+                    youtu.be/{licence.video_id}
+                  </External>
+                </dd>
+              </div>
+            )}
+            <div>
+              <dt>May be used on</dt>
+              <dd>{platformNames(terms.platforms)}</dd>
+            </div>
+            <div>
+              <dt>Fee</dt>
+              <dd>
+                {usdc(terms.fee)} USDC for {inWords(terms.term_secs)}
+              </dd>
+            </div>
+            <div>
+              <dt>Overtime</dt>
+              <dd>
+                {usdc(terms.overtime_rate)} USDC per {perPeriod(terms.period_secs)}, up to {usdc(terms.deposit)}
+              </dd>
+            </div>
+            <div>
+              <dt>Contest window</dt>
+              <dd>{inWords(terms.challenge_secs)}</dd>
+            </div>
+            {started && (
+              <div>
+                <dt>Term</dt>
+                <dd>
+                  {dateTime(licence.starts_at)} to {dateTime(licence.ends_at)}
+                </dd>
+              </div>
+            )}
+            {licence.closed_at != null && (
+              <div>
+                <dt>Meter stopped</dt>
+                <dd>{dateTime(licence.closed_at)}</dd>
+              </div>
+            )}
+            {licence.evidence && (
+              <div>
+                <dt>Creator’s evidence</dt>
+                <dd>
+                  <Evidence text={licence.evidence} />
+                </dd>
+              </div>
+            )}
+          </dl>
+        </section>
+
+        {licence.status !== Status.Settled && licence.status !== Status.Cancelled && (
+          <section>
+            <h2>What happens next</h2>
+            <ol className="steps">
+              {steps.map(([title, text]) => (
+                <li key={title}>
+                  <strong>{title}</strong>
+                  <p>{text}</p>
+                </li>
+              ))}
+            </ol>
+            <ContestForm record={record} now={now} actions={actions} />
+          </section>
+        )}
+      </div>
+    </>
+  );
 }
 
 export function LicenceView({ id }: { id: number }) {
   const { state, refresh } = useLicence(id);
   const now = useNow();
 
-  if (state.status === 'loading' || now === null) {
-    return <section className="narrow">Reading licence {id} from testnet…</section>;
-  }
   if (state.status === 'error') {
     return (
-      <section className="narrow">
-        <p role="alert">Could not read testnet: {state.message}</p>
-        <button type="button" onClick={refresh}>
+      <Message title="Could not read testnet">
+        <p className="lead">{state.message}</p>
+        <button type="button" className="button" onClick={refresh}>
           Try again
         </button>
-      </section>
+      </Message>
+    );
+  }
+  if (state.status === 'loading' || now === null) {
+    return (
+      <div className="hero ghost" aria-busy="true">
+        <p className="lead">Reading licence {id} from testnet…</p>
+      </div>
     );
   }
   if (!state.data) {
     return (
-      <section className="narrow">
-        <h1>No licence {id}</h1>
-        <p>
-          It does not exist on this contract. <Link href="/#licences">See the ones that do.</Link>
-        </p>
-      </section>
+      <Message title={`No licence ${id}`}>
+        <p className="lead">It does not exist on this contract.</p>
+        <Link href={APP_HOME} className="button">
+          See the ones that do
+        </Link>
+      </Message>
     );
   }
-
-  const record = state.data;
-  const { licence } = record;
-  const { terms } = licence;
-  const stage = stageOf(record, now);
-  const started = licence.starts_at > 0n;
-
-  return (
-    <>
-      <section className="hero licence">
-        <div>
-          <h1>{terms.title}</h1>
-          <p>
-            {stage.summary} {clockLine(record, now)}
-          </p>
-          <LicenceActions record={record} now={now} onDone={refresh} />
-        </div>
-        <Meter lamp={stage.lamp} status={stage.label} {...meterFor(record, now)} />
-      </section>
-
-      <section>
-        <h2>The agreement</h2>
-        <dl className="facts">
-          <div>
-            <dt>Creator</dt>
-            <dd>
-              <Account address={licence.creator} />
-            </dd>
-          </div>
-          <div>
-            <dt>Brand</dt>
-            <dd>{licence.brand ? <Account address={licence.brand} /> : 'Nobody yet'}</dd>
-          </div>
-          <div>
-            <dt>Mediator</dt>
-            <dd>
-              <Account address={terms.mediator} />
-            </dd>
-          </div>
-          <div>
-            <dt>May be used on</dt>
-            <dd>{platformNames(terms.platforms)}</dd>
-          </div>
-          {licence.video_id && (
-            <div>
-              <dt>Upload</dt>
-              <dd>
-                <a href={`https://www.youtube.com/watch?v=${licence.video_id}`}>
-                  youtu.be/{licence.video_id}
-                </a>
-              </dd>
-            </div>
-          )}
-          <div>
-            <dt>Fee</dt>
-            <dd>
-              {usdc(terms.fee)} USDC for {duration(terms.term_secs)}
-            </dd>
-          </div>
-          <div>
-            <dt>Overtime</dt>
-            <dd>
-              {usdc(terms.overtime_rate)} USDC per {duration(terms.period_secs)}, up to{' '}
-              {usdc(terms.deposit)}
-            </dd>
-          </div>
-          <div>
-            <dt>Contest window</dt>
-            <dd>{duration(terms.challenge_secs)}</dd>
-          </div>
-          {started && (
-            <div>
-              <dt>Term</dt>
-              <dd>
-                {dateTime(licence.starts_at)} to {dateTime(licence.ends_at)}
-              </dd>
-            </div>
-          )}
-          {licence.closed_at != null && (
-            <div>
-              <dt>Meter stopped</dt>
-              <dd>{dateTime(licence.closed_at)}</dd>
-            </div>
-          )}
-          {licence.evidence && (
-            <div>
-              <dt>Creator’s evidence</dt>
-              <dd>
-                <Evidence text={licence.evidence} />
-              </dd>
-            </div>
-          )}
-        </dl>
-      </section>
-    </>
-  );
+  return <Loaded record={state.data} now={now} refresh={refresh} />;
 }
