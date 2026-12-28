@@ -10,7 +10,7 @@
 
 ## First USDC licences
 
-Made on 2026-12-28 with Circle's testnet USDC and three separate accounts.
+Made on 2026-12-28 with Circle's testnet USDC and separate creator and brand accounts.
 
 **Licence 1**: 3 USDC fee, 3 USDC deposit, terms in seconds. The brand was 30 seconds late, so 0.3 USDC of the deposit went to the creator and 2.7 went back.
 
