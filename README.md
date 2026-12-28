@@ -2,6 +2,8 @@
 
 **License your video to a brand. If it stays up after the term, the meter keeps running.**
 
+**Live app: https://vidargo.vercel.app**
+
 The name joins *video* and *argo*, the Indonesian word for a taxi meter.
 
 Built solo for Stellar Hacks: Full Orbit. Runs on Stellar testnet with Circle's testnet USDC. Not audited.
@@ -63,6 +65,17 @@ Copy `be/.env.example` to `be/.env` and fill in:
 
 `pnpm dev` then also starts a watcher that checks every licence once a minute. Without the keys the watcher switches itself off, and "Check YouTube now" says why.
 
+### Host it on Vercel
+
+Set the project's root directory to `fe` and add the three variables above, plus:
+
+| Variable | Value |
+|---|---|
+| `CRON_SECRET` | Any long random text. It protects the daily sweep |
+| `NODE_OPTIONS` | `--experimental-require-module --experimental-detect-module`. Vercel turns these off, and the Reclaim SDK needs them |
+
+Vercel's free plan runs the sweep once a day. Between sweeps, anyone can press "Check YouTube now".
+
 ### See it work without a wallet
 
 ```sh
@@ -84,6 +97,7 @@ cd sc && cargo test       # the contract
 
 | What | Where |
 |---|---|
+| App | https://vidargo.vercel.app |
 | Contract | [`CB3NIGFA…F6SZZ3`](https://stellar.expert/explorer/testnet/contract/CB3NIGFAUMMJZGCQTLUA55JYP4O4M2O5NVSB3SCQGBXRLH6OVSF6SZZ3) |
 | Deployment details and the first USDC licences | [docs/deployments.md](docs/deployments.md) |
 | Real transactions for four full scenarios | [docs/rehearsal.md](docs/rehearsal.md) |

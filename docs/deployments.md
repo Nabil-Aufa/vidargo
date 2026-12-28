@@ -26,3 +26,12 @@ Made on 2026-12-28 with Circle's testnet USDC and separate creator and brand acc
 - offer: [`2642c7a5…`](https://stellar.expert/explorer/testnet/tx/2642c7a515f2bc28dc2d1afe25223b30c3c9f162f770d1122868ccf98d6f857b)
 - fund: [`d5f0ce5a…`](https://stellar.expert/explorer/testnet/tx/d5f0ce5acb2750fad470ed4f8eed28ac8d535ab77ba40d3538a56dd22a39be39)
 - start: [`6ebc1e34…`](https://stellar.expert/explorer/testnet/tx/6ebc1e348c2f9722fb1bbb916f3e77d25a4a19030c505c43f4ef03a14dc87444)
+
+**Licence 3**: 0.5 USDC fee, 0.5 USDC deposit. The brand reported the video down while it was still up. A YouTube proof made on Vercel restarted the meter, and the deposit ran out.
+
+- offer: [`236148f0…`](https://stellar.expert/explorer/testnet/tx/236148f0ecb9ca7a6319875492ea9e269650b3139705cba629a280e58a763d38)
+- fund: [`db283e69…`](https://stellar.expert/explorer/testnet/tx/db283e69aa9fd23081bb041535f726226de784dcc42dd767db09720755d19c08)
+- start: [`e6a37253…`](https://stellar.expert/explorer/testnet/tx/e6a37253ba449e5ed46b42ca40b0284ef6f83519c708a97941777866b702213d)
+- report down (false): [`24bfd163…`](https://stellar.expert/explorer/testnet/tx/24bfd1631f1568a2d4d203354649b8b5f1ca81edab2885d56b9e0cc4370099da)
+- prove-live, made by the live site: [`c9eb684f…`](https://stellar.expert/explorer/testnet/tx/c9eb684f8400d5411df59d614298aa5f62fabfb8c82bc95c87ae92b1712f8278)
+- settle, made by the live site: [`e70a8b76…`](https://stellar.expert/explorer/testnet/tx/e70a8b76d9ff971b757078480275d242cd9610e59aca721c7f0132299b42361f)
