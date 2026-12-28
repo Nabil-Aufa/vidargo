@@ -1,6 +1,6 @@
 // Draws the Vidargo illustrations. Run: node design/illustrations/build.mjs
 // Every object is a flat face, a side (the face swept along DEPTH) and one thick outline.
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 
 const C = { ink: '#0B0C0A', deep: '#4C6100', strong: '#A3CB14', brand: '#C8F031', light: '#DDF77F', pale: '#F0FBCB', white: '#FFFFFF' };
 const EDGE = `var(--art-edge, ${C.ink})`;
@@ -20,7 +20,7 @@ const arc = (cx, cy, r, from, to, steps = 48) =>
     const a = ((from + ((to - from) * i) / steps) * Math.PI) / 180;
     return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
   });
-const circle = (cx, cy, r) => arc(cx, cy, r, 0, 360, 96);
+const circle = (cx, cy, r) => arc(cx, cy, r, 0, 360, 72);
 const box = (x, y, w, h, r) => [
   ...arc(x + w - r, y + r, r, -90, 0, 10),
   ...arc(x + w - r, y + h - r, r, 0, 90, 10),
@@ -114,9 +114,17 @@ function wheel(id) {
     const a = ((i * 72 - 90) * Math.PI) / 180;
     return hole(cx + 104 * Math.cos(a), cy + 104 * Math.sin(a), 41, `${id}-hole-${i}`);
   }).join('');
-  return `${solid([circle(cx, cy, r)])}<circle cx="${cx}" cy="${cy}" r="${r}" fill="${C.pale}"/><g class="spin" style="transform-origin:${cx}px ${cy}px"><circle cx="${cx}" cy="${cy}" r="158" fill="${C.strong}"/>${holes}</g>${line(path(arc(cx, cy, 171, 196, 250)).slice(0, -1), C.white, 10)}<circle cx="${cx}" cy="${cy}" r="50" fill="${C.ink}"/><circle cx="${cx}" cy="${cy}" r="40" fill="${C.brand}"/>${play(cx, cy, 30)}`;
+  return {
+    rim: `${solid([circle(cx, cy, r)])}<circle cx="${cx}" cy="${cy}" r="${r}" fill="${C.pale}"/>`,
+    disc: `<circle cx="${cx}" cy="${cy}" r="158" fill="${C.strong}"/>${holes}`,
+    hub: `${line(path(arc(cx, cy, 171, 196, 250, 16)).slice(0, -1), C.white, 10)}<circle cx="${cx}" cy="${cy}" r="50" fill="${C.ink}"/><circle cx="${cx}" cy="${cy}" r="40" fill="${C.brand}"/>${play(cx, cy, 30)}`,
+  };
 }
-const reel = (id, length) => `<g class="strip">${strip(length)}</g>${wheel(id)}`;
+/** Layers, back to front. The disc is its own layer so that spinning it costs no repaint. */
+const reel = (id, length) => {
+  const { rim, disc, hub } = wheel(id);
+  return [['strip', strip(length)], ['rim', rim], ['disc', disc], ['hub', hub]];
+};
 
 // ---- Clapperboard: an offer waiting for a brand ----------------------------
 
@@ -139,7 +147,8 @@ function clapper(id) {
     return line(`M${n(a[0])} ${n(a[1])}L${n(b[0])} ${n(b[1])}`, color, 16);
   };
   const [bx, by] = tilt([[322, 322]])[0];
-  return `${solid([top])}${face(top, C.white)}${clip('top', top, stripes(88, true))}${solid([body, low])}${face(body, C.brand)}${face(low, C.white)}${clip('low', low, stripes(150, false))}<circle cx="${n(pin[0])}" cy="${n(pin[1])}" r="13" fill="${C.strong}" stroke="${C.ink}" stroke-width="6"/>${row(262, 102, 214, C.ink)}${row(308, 102, 188, C.strong)}${row(354, 102, 214, C.strong)}<circle cx="${n(bx)}" cy="${n(by)}" r="62" fill="${C.pale}" stroke="${C.ink}" stroke-width="10" stroke-dasharray="26 17.95" stroke-linecap="round"/>${play(n(bx), n(by), 40)}`;
+  const [hx, hy] = tilt([hinge])[0];
+  return `<g class="clap" style="transform-origin:${n(hx)}px ${n(hy)}px">${solid([top])}${face(top, C.white)}${clip('top', top, stripes(88, true))}</g>${solid([body, low])}${face(body, C.brand)}${face(low, C.white)}${clip('low', low, stripes(150, false))}<circle cx="${n(pin[0])}" cy="${n(pin[1])}" r="13" fill="${C.strong}" stroke="${C.ink}" stroke-width="6"/>${row(262, 102, 214, C.ink)}${row(308, 102, 188, C.strong)}${row(354, 102, 214, C.strong)}<circle cx="${n(bx)}" cy="${n(by)}" r="62" fill="${C.pale}" stroke="${C.ink}" stroke-width="10" stroke-dasharray="26 17.95" stroke-linecap="round"/>${play(n(bx), n(by), 40)}`;
 }
 
 // ---- Coin and padlock: the money is locked ---------------------------------
@@ -152,7 +161,7 @@ function padlock(id) {
   const shackle = 'M142 214V142A78 78 0 0 1 298 142V214';
   const ring = (stroke, width, extra = '') => `<path d="${shackle}" fill="none" stroke="${stroke}" stroke-width="${width}" ${extra}/>`;
   const steps = [0, 0.25, 0.5, 0.75, 1].map((k) => `transform="translate(${DEPTH[0] * k} ${DEPTH[1] * k})"`);
-  return `${steps.map((m) => ring(EDGE, 48 + OUTLINE, m)).join('')}${steps.map((m) => ring(C.deep, 48, m)).join('')}${ring(C.light, 48)}${line('M130 176V142A90 90 0 0 1 170 67', C.white, 9)}${solid([body])}${face(body, C.pale)}<clipPath id="${id}-body"><path d="${path(body)}"/></clipPath><rect x="76" y="346" width="288" height="76" fill="${C.strong}" clip-path="url(#${id}-body)"/><circle cx="220" cy="300" r="58" fill="${C.ink}"/>${play(220, 300, 46, C.brand)}${line('M112 262V240A22 22 0 0 1 134 230', C.white, 10)}${coin(372, 376, 66)}`;
+  return `<g class="shackle">${steps.map((m) => ring(EDGE, 48 + OUTLINE, m)).join('')}${steps.map((m) => ring(C.deep, 48, m)).join('')}${ring(C.light, 48)}${line('M130 176V142A90 90 0 0 1 170 67', C.white, 9)}</g>${solid([body])}${face(body, C.pale)}<clipPath id="${id}-body"><path d="${path(body)}"/></clipPath><rect x="76" y="346" width="288" height="76" fill="${C.strong}" clip-path="url(#${id}-body)"/><circle cx="220" cy="300" r="58" fill="${C.ink}"/>${play(220, 300, 46, C.brand)}${line('M112 262V240A22 22 0 0 1 134 230', C.white, 10)}<g class="coin">${coin(372, 376, 66)}</g>`;
 }
 
 // ---- Hourglass: the contest window -----------------------------------------
@@ -178,7 +187,7 @@ function gavel() {
   const band = turn(box(196, 98, 28, 144, 0.1));
   const shine = turn([[138, 120], [180, 120]]);
   const segment = ([a, b], color, w) => line(`M${n(a[0])} ${n(a[1])}L${n(b[0])} ${n(b[1])}`, color, w);
-  return `${solid([foot, plate])}${face(foot, C.strong)}${face(plate, C.pale)}${solid([handle])}${face(handle, C.light)}${solid([head, left, right])}${face(head, C.brand)}${face(band, C.ink)}${face(left, C.pale)}${face(right, C.pale)}${segment(shine, C.white, 10)}`;
+  return `${solid([foot, plate])}${face(foot, C.strong)}${face(plate, C.pale)}<g class="hammer">${solid([handle])}${face(handle, C.light)}${solid([head, left, right])}${face(head, C.brand)}${face(band, C.ink)}${face(left, C.pale)}${face(right, C.pale)}${segment(shine, C.white, 10)}</g>`;
 }
 
 // ---- Split coin: each side gets its share ----------------------------------
@@ -192,7 +201,7 @@ function split(id) {
   const small = arc(cx, cy, r, tilt - half, tilt + half, 60);
   const part = (key, pts, base, inner, dx, dy) =>
     `<g transform="translate(${dx} ${dy})">${solid([pts])}<clipPath id="${id}-${key}"><path d="${path(pts)}"/></clipPath><g clip-path="url(#${id}-${key})"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${base}"/><circle cx="${cx}" cy="${cy}" r="136" fill="${inner}"/>${key === 'big' ? play(cx - 30, cy, 84) : ''}</g>`;
-  return `${part('big', big, C.brand, C.pale, -12, 0)}${line(path(arc(cx, cy, 161, 190, 238)).slice(0, -1), C.white, 11)}</g>${part('small', small, C.strong, C.light, 50, 34)}</g>`;
+  return `<g class="half-big">${part('big', big, C.brand, C.pale, -12, 0)}${line(path(arc(cx, cy, 161, 190, 238)).slice(0, -1), C.white, 11)}</g></g><g class="half-small">${part('small', small, C.strong, C.light, 50, 34)}</g></g>`;
 }
 
 const DRAWINGS = {
@@ -207,13 +216,28 @@ const DRAWINGS = {
 
 const svg = (body, attrs = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 460" overflow="visible" ${attrs}>${body}</svg>`;
 const here = new URL('.', import.meta.url);
-for (const [name, [, body]] of Object.entries(DRAWINGS)) writeFileSync(new URL(`${name}.svg`, here), `${svg(body)}\n`);
+const layersOf = (body) => (Array.isArray(body) ? body : [['whole', body]]);
+const flat = (body) => layersOf(body).map(([name, inner]) => `<g class="${name}">${inner}</g>`).join('');
+
+// One module per drawing, so a page downloads only the ones it shows.
+const modules = new URL('../../fe/components/art/', here);
+mkdirSync(modules, { recursive: true });
+for (const [name, [, body]] of Object.entries(DRAWINGS)) {
+  writeFileSync(new URL(`${name}.svg`, here), `${svg(flat(body))}\n`);
+  const html = layersOf(body)
+    .map(([layer, inner]) => `<svg viewBox="0 0 460 460" class="${layer}">${inner}</svg>`)
+    .join('');
+  writeFileSync(
+    new URL(`${name}.ts`, modules),
+    `// Drawn by design/illustrations/build.mjs. Do not edit.\nexport default ${JSON.stringify(html)};\n`,
+  );
+}
 
 // Ids must stay unique when a drawing appears twice on one page.
 const again = (body, tag) => body.replace(/(id="|url\(#)/g, `$1${tag}-`);
 const sheet = (mode) =>
   `<section class="${mode}" id="${mode}"><h2>${mode === 'light' ? 'Light' : 'Dark'}</h2><div class="grid">${Object.entries(DRAWINGS)
-    .map(([name, [label, body]]) => `<figure class="${name}">${svg(again(body, mode), 'aria-hidden="true"')}<figcaption>${label}</figcaption></figure>`)
+    .map(([name, [label, body]]) => `<figure class="${name}">${svg(again(flat(body), mode), 'aria-hidden="true"')}<figcaption>${label}</figcaption></figure>`)
     .join('')}</div></section>`;
 writeFileSync(
   new URL('preview.html', here),
@@ -230,7 +254,7 @@ figure svg{position:absolute;width:240px;left:28px;top:20px}
 figcaption{position:absolute;left:28px;bottom:20px;font-size:22px}
 .overtime{grid-column:span 2;margin-right:200px}.overtime svg{width:300px;top:-48px;left:12px}
 .offer,.settled{background:#F3F4EE}.dark .offer,.dark .settled{background:#191B16;color:#fff}
-@media (prefers-reduced-motion:no-preference){.term .spin{animation:s 14s linear infinite}.overtime .spin{animation:s 5s linear infinite}}
+@media (prefers-reduced-motion:no-preference){.disc{transform-origin:214px 206px}.term .disc{animation:s 14s linear infinite}.overtime .disc{animation:s 5s linear infinite}}
 @keyframes s{to{transform:rotate(360deg)}}
 </style>${sheet('light')}${sheet('dark')}</html>\n`,
 );
