@@ -31,7 +31,7 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 - [x] Daftar hackathon
 - [x] Cek ulang kemiripan dengan peserta lain dan Raven (27 Des)
 - [x] Siapkan repo dan alat
-- [ ] Pilih nama proyek (**kamu**)
+- [x] Nama proyek: Vidargo (video + argo)
 - [x] Kunci Reclaim di `be/.env`
 - [x] Kunci YouTube Data API di `be/.env`
 - [x] Video YouTube tes
@@ -81,8 +81,8 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 - [x] 5.1 README bahasa Inggris: untuk siapa, cara menjalankan, batasan
 - [x] 5.2 Jalankan dari clone baru dengan satu perintah
 - [x] 5.3 Pastikan tidak ada rahasia di seluruh riwayat git
-- [ ] 5.4 Repo GitHub publik (**minta izinmu dulu**)
-- [ ] 5.5 Link live (**minta izinmu dulu**)
+- [x] 5.4 Repo GitHub publik: https://github.com/Nabil-Aufa/vidargo
+- [~] 5.5 Link live di Vercel (sudah diizinkan)
 - [ ] 5.6 Video demo, opsional
 - [ ] 5.7 Submit di DoraHacks (**minta izinmu dulu**)
 

@@ -1,6 +1,8 @@
-# StillUp
+# Vidargo
 
 **License your video to a brand. If it stays up after the term, the meter keeps running.**
+
+The name joins *video* and *argo*, the Indonesian word for a taxi meter.
 
 Built solo for Stellar Hacks: Full Orbit. Runs on Stellar testnet with Circle's testnet USDC. Not audited.
 
@@ -8,7 +10,7 @@ Built solo for Stellar Hacks: Full Orbit. Runs on Stellar testnet with Circle's 
 
 Brands pay creators for the right to run a video for a fixed time, often 30 days. When the time is up, the video often stays online. The creator has to notice it, send an invoice and hope. The brand has little reason to hurry.
 
-StillUp makes lateness cost money by default, like returning a rental car late.
+Vidargo makes lateness cost money by default, like returning a rental car late.
 
 **Who it is for:** creators who sell short videos to brands, and the small agencies that manage them.
 
@@ -41,6 +43,8 @@ If the mediator stays silent past their deadline, the closing stands, so money c
 You need Node 22.19 or newer and pnpm 10.
 
 ```sh
+git clone https://github.com/Nabil-Aufa/vidargo.git
+cd vidargo
 pnpm install
 pnpm dev
 ```
