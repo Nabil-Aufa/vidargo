@@ -77,7 +77,7 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
   - Dua warna dasar: putih/hitam + hijau limau. Biru untuk berhasil atau berjalan, merah untuk error atau lewat batas
   - Tanpa karakter. Desktop dulu, baru HP
   - Landing dan app dipisah: landing di domain utama, app di subdomain sendiri. App dikerjakan dulu
-- [~] 3.10 Design token: warna, huruf, jarak, sudut, bayangan, gerak
+- [x] 3.10 Design token: warna, huruf, jarak, sudut, gerak (light dan dark, disetujui 28 Des)
 - [ ] 3.11 Komponen dasar: tombol, kolom isian, label status, penunjuk uang berjalan
 - [ ] 3.12 Desain layar satu per satu: Home, Licence, New licence, state sistem, HP
 - [ ] 3.13 Terapkan ke `fe/`, tes ulang semua alur, lalu deploy
