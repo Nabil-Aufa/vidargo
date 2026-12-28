@@ -7,3 +7,22 @@
 | Deploy transaction | [`d8572c4e…`](https://stellar.expert/explorer/testnet/tx/d8572c4e536cc3885618e0eadc58fdad9dca013cc44b93676a52bc6cda2af61d) |
 | USDC (Circle testnet) | `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` |
 | Reclaim attestor | `0x244897572368eadf65bfbc5aec98d8e5443a9072` |
+
+## First USDC licences
+
+Made on 2026-12-28 with Circle's testnet USDC and three separate accounts.
+
+**Licence 1**: 3 USDC fee, 3 USDC deposit, terms in seconds. The brand was 30 seconds late, so 0.3 USDC of the deposit went to the creator and 2.7 went back.
+
+- offer: [`69e1b181…`](https://stellar.expert/explorer/testnet/tx/69e1b1814776b061833f8b93aafb3db8fc41a6d11b4066753c4aa0767cdc4280)
+- fund: [`65e4f025…`](https://stellar.expert/explorer/testnet/tx/65e4f025dda35cdf7dee89e10b649c46cc22b06c9beb0f74a7da740fcf4fc4b5)
+- start: [`3830709e…`](https://stellar.expert/explorer/testnet/tx/3830709ea9ccfae6befd2636aff7879ac320d75ad6990e211eab34e7432cdb07)
+- withdraw: [`413989aa…`](https://stellar.expert/explorer/testnet/tx/413989aadd925b9f161f040fffdbc7f618cfd71a5fdaf8a1696b4a808ea04aca)
+- report down: [`268249a9…`](https://stellar.expert/explorer/testnet/tx/268249a924016966500dc0af73f075914e30d0e5830f4c69927eb09a01af1777)
+- settle: [`7ab83325…`](https://stellar.expert/explorer/testnet/tx/7ab833255d7ec29bc608cd6bf7bd7c7ead88a838213d59557b8de907579d1e6a)
+
+**Licence 2**: 4 USDC fee, 8 USDC deposit, one day, then 0.5 USDC a day. It is left running to show a live meter.
+
+- offer: [`2642c7a5…`](https://stellar.expert/explorer/testnet/tx/2642c7a515f2bc28dc2d1afe25223b30c3c9f162f770d1122868ccf98d6f857b)
+- fund: [`d5f0ce5a…`](https://stellar.expert/explorer/testnet/tx/d5f0ce5acb2750fad470ed4f8eed28ac8d535ab77ba40d3538a56dd22a39be39)
+- start: [`6ebc1e34…`](https://stellar.expert/explorer/testnet/tx/6ebc1e348c2f9722fb1bbb916f3e77d25a4a19030c505c43f4ef03a14dc87444)

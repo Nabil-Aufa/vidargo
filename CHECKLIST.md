@@ -36,7 +36,7 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 - [x] Kunci YouTube Data API di `be/.env`
 - [x] Video YouTube tes
 - [x] Wallet testnet: kreator, brand, penengah, pengelola
-- [ ] USDC testnet dari faucet Circle ke wallet brand (**kamu**)
+- [x] USDC testnet dari faucet Circle ke wallet brand (20 USDC)
 
 ## 1. SC: smart contract (`sc/`)
 - [x] 1.1 Kerangka kontrak bisa di-build
@@ -72,7 +72,7 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 - [x] 3.8 Semua angka berasal dari blockchain, tanpa data contoh
 
 ## 4. Uji keseluruhan
-- [~] 4.1 Alur Rina dan brand jalan penuh di testnet: lolos dengan XLM lewat tombol web, belum dengan USDC (**butuh USDC faucet**)
+- [x] 4.1 Alur Rina dan brand jalan penuh di testnet: dengan XLM lewat tombol web, dengan USDC lewat skrip (`docs/deployments.md`)
 - [x] 4.2 Percobaan curang: video dihidupkan lagi saat masa bantah
 - [x] 4.3 Simpan hash transaksinya untuk juri
 - [x] 4.4 Cek ulang lewat Raven (28 Des, 6 topik): belum ditemukan mekanisme yang sama. Ulangi sebelum submit
@@ -90,7 +90,7 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 
 | Kriteria | Bobot | Kondisi sekarang |
 |---|---|---|
-| Produk jalan | 30 | Kontrak ada di testnet, bukti YouTube asli diterima, aplikasi web jalan. Belum dicoba dengan USDC dan wallet asli |
+| Produk jalan | 30 | Kontrak ada di testnet, bukti YouTube asli diterima, aplikasi web jalan. Lolos dengan USDC, belum dicoba dengan wallet asli |
 | Inovasi | 25 | Kuat. Belum ditemukan proyek dengan mekanisme yang sama |
 | Kecocokan pasar | 25 | Masalahnya nyata dan ada produk web2, tetapi belum ada wawancara pengguna |
 | Kualitas kode | 20 | Sejalan dengan rencana: tes, commit kecil, README jelas |

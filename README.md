@@ -85,7 +85,7 @@ cd sc && cargo test       # the contract
 | What | Where |
 |---|---|
 | Contract | [`CB3NIGFA…F6SZZ3`](https://stellar.expert/explorer/testnet/contract/CB3NIGFAUMMJZGCQTLUA55JYP4O4M2O5NVSB3SCQGBXRLH6OVSF6SZZ3) |
-| Deployment details | [docs/deployments.md](docs/deployments.md) |
+| Deployment details and the first USDC licences | [docs/deployments.md](docs/deployments.md) |
 | Real transactions for four full scenarios | [docs/rehearsal.md](docs/rehearsal.md) |
 
 ## What is in the repo
