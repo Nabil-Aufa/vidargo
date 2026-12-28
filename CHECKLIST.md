@@ -73,8 +73,11 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 
 ### Rancang ulang tampilan (diputuskan 28 Des: ganti semuanya)
 - [x] 3.9 Salin semua halaman dan state lama ke pen.dev sebagai acuan (43 layar)
-- [ ] 3.9b Konsep visual baru dari awal, berdasarkan referensi di pen.dev
-- [ ] 3.10 Design token: warna, huruf, jarak, sudut, bayangan, gerak
+- [x] 3.9b Konsep visual baru: "Lewat Batas". Ilustrasi benda yang besar tetap di dalam kartu selama masa izin, lalu menembus bingkai saat lewat batas
+  - Dua warna dasar: putih/hitam + hijau limau. Biru untuk berhasil atau berjalan, merah untuk error atau lewat batas
+  - Tanpa karakter. Desktop dulu, baru HP
+  - Landing dan app dipisah: landing di domain utama, app di subdomain sendiri. App dikerjakan dulu
+- [~] 3.10 Design token: warna, huruf, jarak, sudut, bayangan, gerak
 - [ ] 3.11 Komponen dasar: tombol, kolom isian, label status, penunjuk uang berjalan
 - [ ] 3.12 Desain layar satu per satu: Home, Licence, New licence, state sistem, HP
 - [ ] 3.13 Terapkan ke `fe/`, tes ulang semua alur, lalu deploy
