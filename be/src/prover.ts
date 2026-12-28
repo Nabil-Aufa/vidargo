@@ -1,5 +1,3 @@
-import { ReclaimClient } from '@reclaimprotocol/zk-fetch';
-
 import { keyHeader, MARKERS, videoUrl, type VideoState } from './youtube.ts';
 
 export interface ProverKeys {
@@ -13,6 +11,8 @@ export interface ProverKeys {
  * callers read the state directly first and only prove a change.
  */
 export async function proveVideoState(keys: ProverKeys, videoId: string, state: VideoState) {
+  // Loaded only when a proof is due: it is large, and most checks need none.
+  const { ReclaimClient } = await import('@reclaimprotocol/zk-fetch');
   const client = new ReclaimClient({ orgToken: keys.reclaimOrgSecret, retries: 1 });
   const proof = await client.zkFetch(
     videoUrl(videoId),
