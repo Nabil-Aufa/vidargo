@@ -71,6 +71,13 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 - [x] 3.7 Tampilan HP, status memuat, dan pesan error
 - [x] 3.8 Semua angka berasal dari blockchain, tanpa data contoh
 
+### Rancang ulang tampilan (diputuskan 28 Des: ganti semuanya)
+- [x] 3.9 Salin semua halaman dan state lama ke pen.dev sebagai acuan (43 layar)
+- [ ] 3.10 Design token: warna, huruf, jarak, sudut, bayangan, gerak
+- [ ] 3.11 Komponen dasar: tombol, kolom isian, label status, argo
+- [ ] 3.12 Desain layar satu per satu: Home, Licence, New licence, state sistem, HP
+- [ ] 3.13 Terapkan ke `fe/`, tes ulang semua alur, lalu deploy
+
 ## 4. Uji keseluruhan
 - [x] 4.1 Alur Rina dan brand jalan penuh di testnet: dengan XLM lewat tombol web, dengan USDC lewat skrip (`docs/deployments.md`)
 - [x] 4.2 Percobaan curang: video dihidupkan lagi saat masa bantah
