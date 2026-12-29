@@ -82,6 +82,8 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 - [x] 3.11 Komponen dasar: tombol, kolom isian, label status, penunjuk uang berjalan
 - [x] 3.12 Desain layar Home, Licence, New licence (disetujui); state lain dan HP dibuat langsung di kode
 - [~] 3.13 Terapkan ke `fe/`: sudah live (30 Des); tersisa tes dengan wallet asli (3.2)
+- [ ] 3.14 Landing: susun UI khusus bersama kamu, setelah tes app selesai
+- [ ] 3.15 Tinjau responsif di semua ukuran, paling akhir
   - Tombol Withdraw menampilkan jumlah bersih, dengan keterangan potongan platform 1%
 
 ## 4. Uji keseluruhan
