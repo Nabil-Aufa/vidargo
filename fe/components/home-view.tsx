@@ -185,7 +185,7 @@ export function HomeView() {
 
       <section className="list">
         <div className="list-head">
-          <h2>{cards.length > 0 ? 'Everything else' : 'All licences'}</h2>
+          <h2>{cards.length > 0 ? 'Other licences' : 'All licences'}</h2>
           {address !== null && (
             <Segments
               legend="Which licences to show"
