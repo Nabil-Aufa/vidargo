@@ -177,13 +177,12 @@ code { overflow-wrap: anywhere; font-size: 0.95rem; }
 .hammer { transform-origin: 400px 420px; }
 .half-big, .half-small { transition: transform 0.4s var(--spring); }
 
+.art.still :not(.disc) { animation: none !important; }
 .art.poke .clap { animation: clap 0.6s var(--out); }
 .art.poke .shackle { animation: hop 0.5s var(--out); }
 .art.poke .coin { animation: flip 0.6s var(--out); }
 .art.poke .hammer { animation: strike 0.5s ease-in; }
 .art[data-art='contest'].poke .layers { animation: turnover 0.7s var(--out); }
-.art.poke .half-big { transform: translateX(-10px); }
-.art.poke .half-small { transform: translate(14px, 6px); }
 .art:active .layers { transform: scale(0.95); transition-duration: 0.08s; }
 @media (hover: hover) {
   :is(.art, .card):hover .layers { transform: scale(1.04) rotate(-2deg); }
@@ -195,6 +194,8 @@ code { overflow-wrap: anywhere; font-size: 0.95rem; }
   :is(.art, .card):hover .half-big { transform: translateX(-8px); }
   :is(.art, .card):hover .half-small { transform: translate(10px, 4px); }
 }
+.art.art.poke .half-big { transform: translateX(-26px); }
+.art.art.poke .half-small { transform: translate(34px, 14px); }
 
 /* Lime surfaces */
 .card, .hero, .summary, .calculator {
@@ -364,7 +365,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .summary .button { width: 100%; margin-top: 8px; }
 
 /* Messages that fill the page */
-.empty { --art: 240px; display: grid; justify-items: start; align-content: center; gap: 20px; min-height: 70vh; }
+.empty { --art: 240px; display: grid; justify-items: center; text-align: center; align-content: center; gap: 20px; min-height: 70vh; }
 
 /* Landing */
 .landing { display: grid; gap: clamp(72px, 9vw, 128px); padding-block: clamp(16px, 3vw, 48px); }
