@@ -33,11 +33,16 @@ export function Art({ name }: { name: ArtName }) {
   const Drawing = DRAWINGS[name];
 
   function poke({ currentTarget: art }: PointerEvent<HTMLElement>) {
+    // Hovering may have played the same animation, so clear it to play it again.
     art.classList.remove('poke');
-    void art.offsetWidth; // Restarts the animation when tapped again.
-    art.classList.add('poke');
+    art.classList.add('still');
+    void art.offsetWidth;
+    art.classList.replace('still', 'poke');
     spin(art, 9);
-    setTimeout(() => spin(art, art.matches(':hover') ? 3 : 1), 700);
+    setTimeout(() => {
+      art.classList.remove('poke');
+      spin(art, art.matches(':hover') ? 3 : 1);
+    }, 700);
   }
 
   return (
