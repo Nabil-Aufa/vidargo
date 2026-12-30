@@ -314,7 +314,7 @@ code { overflow-wrap: anywhere; font-size: 0.95rem; }
 /* Forms */
 .stack { display: grid; gap: 40px; align-content: start; }
 .actions .stack { gap: 20px; }
-.field { display: grid; gap: 10px; }
+.field { display: grid; gap: 10px; align-content: start; }
 .label, legend:not(.hidden) { font-weight: 600; }
 legend:not(.hidden) { padding-bottom: 10px; }
 .with-unit { position: relative; display: block; }
