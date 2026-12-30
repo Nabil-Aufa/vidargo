@@ -2,31 +2,18 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
 
-import { readableError, shortAddress } from '@/lib/format';
+import { shortAddress } from '@/lib/format';
 import { APP_HOME, SITE_NAME } from '@/lib/site';
 import { useWallet } from '@/lib/wallet';
 
 import { Icon } from './icon';
 import { ThemeToggle } from './theme-toggle';
+import { useTask } from './toast';
 
 function WalletButton() {
   const { address, connect, disconnect } = useWallet();
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  async function run(work: () => Promise<unknown>) {
-    setError(null);
-    setBusy(true);
-    try {
-      await work();
-    } catch (cause) {
-      setError(readableError(cause));
-    } finally {
-      setBusy(false);
-    }
-  }
+  const { busy, run } = useTask();
 
   return (
     <>
@@ -56,12 +43,6 @@ function WalletButton() {
           Disconnect
         </button>
       </div>
-      {error && (
-        <p role="alert" className="toast">
-          <Icon name="warning" />
-          {error}
-        </p>
-      )}
     </>
   );
 }

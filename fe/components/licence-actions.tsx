@@ -1,26 +1,20 @@
 'use client';
 
 import type { CheckResult } from 'be/check';
-import { NETWORK } from 'be/contract/deployment';
 import { Status } from 'be/contract/status';
 import { needsVideoCheck, PLATFORM } from 'be/decide';
 import type { LicenceRecord } from 'be/licences';
 import { netOfPlatformFee, readMeter } from 'be/meter';
 import { send, type Sendable } from 'be/send';
-import { useState, type FormEvent } from 'react';
+import type { FormEvent } from 'react';
 
-import { parseUsdc, readableError, usdc, youtubeId } from '@/lib/format';
+import { parseUsdc, usdc, youtubeId } from '@/lib/format';
 import { useFeeBps } from '@/lib/hooks';
 import { canSettle, disputeIsOpen, roleOf } from '@/lib/stage';
 import { useWallet } from '@/lib/wallet';
 
 import { Icon } from './icon';
-
-interface Notice {
-  tone: 'ok' | 'error';
-  text: string;
-  txHash?: string | null;
-}
+import { useTask, useToast, type Notice } from './toast';
 
 interface Props {
   record: LicenceRecord;
@@ -45,22 +39,16 @@ function describeCheck({ action, video }: CheckResult): string {
   }
 }
 
-/** Runs one step at a time and keeps what to say about it. */
+/** Runs one step at a time, says how it went and reads the licence again. */
 export function useActions(onDone: () => Promise<void>) {
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const { busy, run } = useTask();
+  const show = useToast();
 
-  async function attempt(work: () => Promise<Notice>) {
-    setBusy(true);
-    setNotice(null);
-    try {
-      setNotice(await work());
-      await onDone();
-    } catch (cause) {
-      setNotice({ tone: 'error', text: readableError(cause) });
-    } finally {
-      setBusy(false);
-    }
+  function attempt(work: () => Promise<Notice>) {
+    return run(() => {
+      show({ tone: 'busy', text: 'Working. Your wallet may ask you to sign.' });
+      return work();
+    }, onDone);
   }
 
   function act<T>(text: string, build: () => Promise<Sendable<T>>) {
@@ -70,7 +58,7 @@ export function useActions(onDone: () => Promise<void>) {
     });
   }
 
-  return { busy, notice, setNotice, attempt, act };
+  return { busy, attempt, act };
 }
 
 export type Actions = ReturnType<typeof useActions>;
@@ -82,34 +70,13 @@ function onSubmit(handle: (form: FormData) => void) {
   };
 }
 
-function NoticeLine({ busy, notice }: Actions) {
-  return (
-    <div aria-live="polite" className="notice-slot">
-      {busy ? (
-        <p className="notice">
-          <Icon name="spinner" size={24} />
-          Working. Your wallet may ask you to sign.
-        </p>
-      ) : (
-        notice && (
-          <p className="notice" data-tone={notice.tone}>
-            <Icon name={notice.tone === 'ok' ? 'check-circle' : 'warning'} size={24} />
-            <span>
-              {notice.text}{' '}
-              {notice.txHash && <a href={`${NETWORK.explorer}/tx/${notice.txHash}`}>See the transaction</a>}
-            </span>
-          </p>
-        )
-      )}
-    </div>
-  );
-}
-
 /** Every step this wallet can take now. The first button is the main one. */
 export function LicenceActions({ record, now, actions }: Props) {
   const { address, client, connect } = useWallet();
   const feeBps = useFeeBps();
-  const { busy, setNotice, attempt, act } = actions;
+  const show = useToast();
+  const connecting = useTask();
+  const { busy, attempt, act } = actions;
   const { id, licence } = record;
   const { terms, status } = licence;
 
@@ -131,7 +98,7 @@ export function LicenceActions({ record, now, actions }: Props) {
   const fund = onSubmit((form) => {
     const needsVideo = (terms.platforms & PLATFORM.youtube) !== 0;
     const video = needsVideo ? youtubeId(String(form.get('video') ?? '')) : '';
-    if (video === null) return setNotice({ tone: 'error', text: 'That is not a YouTube video link.' });
+    if (video === null) return show({ tone: 'error', text: 'That is not a YouTube video link.' });
     if (!client || !address) return;
     void act('Money locked. The creator confirms the video next.', () =>
       client.fund({ id, brand: address, video_id: video }),
@@ -140,7 +107,7 @@ export function LicenceActions({ record, now, actions }: Props) {
 
   const resolve = onSubmit((form) => {
     const penalty = parseUsdc(String(form.get('penalty') || '0'));
-    if (penalty === null) return setNotice({ tone: 'error', text: 'Enter the penalty as an amount.' });
+    if (penalty === null) return show({ tone: 'error', text: 'Enter the penalty as an amount.' });
     const stillInUse = form.get('ruling') === 'in-use';
     if (client) {
       void act('Ruling recorded.', () => client.resolve({ id, still_in_use: stillInUse, penalty }));
@@ -201,11 +168,8 @@ export function LicenceActions({ record, now, actions }: Props) {
           <button
             type="button"
             className="button"
-            onClick={() =>
-              connect().catch((cause: unknown) =>
-                setNotice({ tone: 'error', text: readableError(cause) }),
-              )
-            }
+            disabled={connecting.busy}
+            onClick={() => connecting.run(connect)}
           >
             {status === Status.Offered ? 'Connect wallet to accept' : 'Connect wallet to act'}
           </button>
@@ -217,8 +181,8 @@ export function LicenceActions({ record, now, actions }: Props) {
             className="button"
             onClick={() =>
               navigator.clipboard.writeText(window.location.href).then(
-                () => setNotice({ tone: 'ok', text: 'Link copied. Send it to the brand.' }),
-                () => setNotice({ tone: 'error', text: 'Could not copy. Copy the address of this page instead.' }),
+                () => show({ tone: 'ok', text: 'Link copied. Send it to the brand.' }),
+                () => show({ tone: 'error', text: 'Could not copy. Copy the address of this page instead.' }),
               )
             }
           >
@@ -294,7 +258,6 @@ export function LicenceActions({ record, now, actions }: Props) {
       {canWithdraw && feeBps !== null && status !== Status.Settled && (
         <small>After the {feeBps / 100}% platform fee.</small>
       )}
-      <NoticeLine {...actions} />
     </div>
   );
 }
@@ -333,7 +296,6 @@ export function ContestForm({ record, now, actions }: Props) {
         <button className="button" disabled={actions.busy}>
           Ask the mediator
         </button>
-        {(actions.busy || actions.notice?.tone === 'error') && <NoticeLine {...actions} />}
       </form>
     </details>
   );

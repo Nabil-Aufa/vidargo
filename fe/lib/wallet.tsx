@@ -2,11 +2,11 @@
 
 import type { Client } from 'be/contract/bindings';
 import { NETWORK } from 'be/contract/deployment';
-import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 interface Wallet {
   address: string | null;
-  connect(): Promise<string | null>;
+  connect(): Promise<void>;
   disconnect(): Promise<void>;
   /** A client that signs with the connected wallet, or null. */
   client: Client | null;
@@ -69,13 +69,20 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const connect = useCallback(async () => {
-    const kit = await loadKit();
-    const { address } = await kit.authModal();
-    setWallet({ address, client: await signingClient(address) });
-    localStorage.setItem(REMEMBER, '1');
-    return address;
-  }, []);
+  // Every button that connects shares one dialog.
+  const connecting = useRef<Promise<void> | null>(null);
+  const connect = useCallback(
+    () =>
+      (connecting.current ??= (async () => {
+        const kit = await loadKit();
+        const { address } = await kit.authModal();
+        setWallet({ address, client: await signingClient(address) });
+        localStorage.setItem(REMEMBER, '1');
+      })().finally(() => {
+        connecting.current = null;
+      })),
+    [],
+  );
 
   const disconnect = useCallback(async () => {
     localStorage.removeItem(REMEMBER);

@@ -110,17 +110,23 @@ code { overflow-wrap: anywhere; font-size: 0.95rem; }
   background: var(--bg); color: var(--text);
 }
 .menu:popover-open { display: grid; gap: 14px; animation: rise 0.24s var(--out); }
+/* Floats over the page. It is always there, so messages replace each other. */
 .toast {
-  position: fixed; z-index: 5; right: var(--gutter); top: 96px; max-width: min(380px, 100vw - 2 * var(--gutter));
+  position: fixed; z-index: 5; left: 50%; bottom: max(28px, env(safe-area-inset-bottom));
+  display: flex; gap: 12px; width: max-content; max-width: min(520px, 100vw - 2 * var(--gutter));
+  padding: 16px 22px; border: 2px solid var(--tone); border-radius: var(--tile);
+  background: var(--tint); color: var(--text);
+  opacity: 0; visibility: hidden; transform: translate(-50%, 24px) scale(0.96);
+  transition: opacity 0.2s, transform 0.2s, visibility 0s 0.2s;
+  --tone: var(--line); --tint: var(--surface);
 }
-.toast, .notice {
-  display: flex; gap: 12px; padding: 16px 20px; border-radius: var(--tile);
-  background: var(--surface); color: var(--text); animation: rise 0.24s var(--out);
+.toast[data-open] {
+  opacity: 1; visibility: visible; transform: translate(-50%, 0);
+  transition: opacity 0.16s, transform 0.36s var(--spring);
 }
-.toast, .notice[data-tone='error'] { background: var(--negative-tint); }
-.toast .icon, .notice[data-tone='error'] .icon { color: var(--negative); }
-.notice[data-tone='ok'] { background: var(--positive-tint); }
-.notice[data-tone='ok'] .icon { color: var(--positive); }
+.toast[data-tone='ok'] { --tone: var(--positive); --tint: var(--positive-tint); }
+.toast[data-tone='error'] { --tone: var(--negative); --tint: var(--negative-tint); }
+.toast .icon { color: var(--tone); }
 
 /* Two choices with a sliding marker */
 .segments {
@@ -268,9 +274,9 @@ code { overflow-wrap: anywhere; font-size: 0.95rem; }
 .hero .money { --money: 8.25rem; margin-block: 8px 10px; }
 
 .actions { display: grid; gap: 16px; }
-.actions:not(:has(> :not(.notice-slot:empty, .buttons:empty))) { display: none; }
+.actions:not(:has(> :not(.buttons:empty))) { display: none; }
 .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
-.buttons:empty, .notice-slot:empty { display: none; }
+.buttons:empty { display: none; }
 .actions .stack { width: min(100%, 520px); }
 .actions input:not([type='radio']) { background: var(--bg); }
 .hero .choice { --chosen: #fff; --line: #0b0c0a; --muted: #4d5145; }
@@ -431,7 +437,10 @@ input[type='range']:active::-webkit-slider-thumb { transform: scale(1.15); }
   }
   .top nav.segments > a { min-height: 50px; }
   .app { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
-  .menu, .toast { top: 80px; }
+  .menu { top: 80px; }
+  /* At the top, clear of the buttons and the navigation. */
+  .toast { inset: max(12px, env(safe-area-inset-top)) auto auto 50%; }
+  .toast:not([data-open]) { transform: translate(-50%, -24px) scale(0.96); }
   .card { min-height: 380px; padding-inline: 22px; padding-bottom: 22px; }
   .card.lead-card:has([data-art='overtime']) { padding-top: 190px; }
   .card > .chip { left: 18px; top: 18px; }

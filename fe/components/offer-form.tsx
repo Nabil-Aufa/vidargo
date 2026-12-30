@@ -5,7 +5,7 @@ import { sendWithRetry } from 'be/send';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react';
 
-import { parseUsdc, readableError, usdc } from '@/lib/format';
+import { parseUsdc, usdc } from '@/lib/format';
 import { MEDIATION_WINDOW, REPORT_WINDOW } from '@/lib/site';
 import { useWallet } from '@/lib/wallet';
 
@@ -13,6 +13,7 @@ import { Art } from './art';
 import { Icon } from './icon';
 import { Money } from './money';
 import { Segments } from './segments';
+import { useTask } from './toast';
 
 const UNITS = { days: 86_400n, minutes: 60n } as const;
 type Unit = keyof typeof UNITS;
@@ -25,7 +26,7 @@ const PLACES = [
 
 const EMPTY = { title: '', fee: '', term: '30', rate: '', deposit: '', mediator: '' };
 type Name = keyof typeof EMPTY;
-type Errors = Partial<Record<Name | 'platforms' | 'form', string>>;
+type Errors = Partial<Record<Name | 'platforms', string>>;
 
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   name: Name;
@@ -66,7 +67,10 @@ export function OfferForm() {
   const [platforms, setPlatforms] = useState<number>(PLATFORM.youtube);
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useTask();
+  // Stays set while the new licence opens, so it cannot be created twice.
+  const [created, setCreated] = useState(false);
+  const waiting = busy || created;
   const one = unit === 'days' ? 'day' : 'minute';
 
   const fee = parseUsdc(values.fee);
@@ -106,11 +110,12 @@ export function OfferForm() {
     return found;
   }
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (waiting) return;
     if (!client || !address) {
       setErrors({});
-      await connect().catch((cause: unknown) => setErrors({ form: readableError(cause) }));
+      void run(connect);
       return;
     }
     const found = validate();
@@ -121,8 +126,7 @@ export function OfferForm() {
       return;
     }
 
-    setBusy(true);
-    try {
+    void run(async () => {
       const { value: id } = await sendWithRetry(() =>
         client.offer({
           creator: address,
@@ -140,11 +144,9 @@ export function OfferForm() {
           },
         }),
       );
+      setCreated(true);
       router.push(`/licence/${id}`);
-    } catch (cause) {
-      setErrors({ form: readableError(cause) });
-      setBusy(false);
-    }
+    });
   }
 
   return (
@@ -225,16 +227,10 @@ export function OfferForm() {
             ? 'The fee and the deposit together. The deposit is the most you can get for overtime and penalties.'
             : `The deposit covers ${covered} ${covered === 1 ? one : unit} of overtime. It is the most you can get for overtime and penalties.`}
         </p>
-        <button type="submit" className="button" disabled={busy}>
-          {busy && <Icon name="spinner" />}
-          {busy ? 'Waiting for your wallet…' : client ? 'Create licence' : 'Connect wallet to continue'}
+        <button type="submit" className="button" disabled={waiting}>
+          {waiting && <Icon name="spinner" />}
+          {waiting ? 'Waiting for your wallet…' : client ? 'Create licence' : 'Connect wallet to continue'}
         </button>
-        {errors.form && (
-          <p role="alert" className="notice" data-tone="error">
-            <Icon name="warning" size={24} />
-            {errors.form}
-          </p>
-        )}
       </aside>
     </form>
   );
