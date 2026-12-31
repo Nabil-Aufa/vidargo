@@ -22,21 +22,24 @@ interface Props {
   actions: Actions;
 }
 
-function describeCheck({ action, video }: CheckResult): string {
+/** Only a step that went through gets the tick. Finding nothing new does not. */
+function describeCheck({ action, video, txHash }: CheckResult, inTerm: boolean): Notice {
   switch (action) {
     case 'prove-gone':
-      return 'YouTube says the video is gone. The signed proof stopped the meter.';
+      return { tone: 'ok', text: 'YouTube says the video is gone. The signed proof stopped the meter.', txHash };
     case 'prove-live':
-      return 'YouTube says the video is up. The signed proof restarted the meter.';
+      return { tone: 'ok', text: 'YouTube says the video is up. The signed proof restarted the meter.', txHash };
     case 'settle':
-      return 'The money has been split.';
-    default:
-      return video === 'live'
-        ? 'YouTube says the video is still up. Nothing to change.'
-        : video === 'gone'
-          ? 'YouTube says the video is still down. Nothing to change.'
-          : 'Nothing is due right now.';
+      return { tone: 'ok', text: 'The money has been split.', txHash };
   }
+  if (video === 'gone') return { tone: 'info', text: 'Still down on YouTube. The meter stays stopped.' };
+  if (video !== 'live') return { tone: 'info', text: 'Nothing is due right now.' };
+  return {
+    tone: 'info',
+    text: inTerm
+      ? 'Still up on YouTube. That is fine until the term ends.'
+      : 'Still up on YouTube, so overtime keeps running.',
+  };
 }
 
 /** Runs one step at a time, says how it went and reads the licence again. */
@@ -91,7 +94,7 @@ export function LicenceActions({ record, now, actions }: Props) {
       const response = await fetch(`/api/check/${id}`, { method: 'POST' });
       const body: CheckResult & { error?: string } = await response.json();
       if (!response.ok) throw new Error(body.error ?? 'The check did not go through.');
-      return { tone: 'ok', text: describeCheck(body), txHash: body.txHash };
+      return describeCheck(body, now < licence.ends_at);
     });
   }
 

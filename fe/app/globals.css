@@ -273,7 +273,7 @@ code { overflow-wrap: anywhere; font-size: 0.95rem; }
 .hero-text > div { width: 100%; }
 .hero .money { --money: 8.25rem; margin-block: 8px 10px; }
 
-/* Where the creator says the video still runs, while the mediator decides. */
+/* The link to look at before deciding. */
 .claim {
   display: grid; justify-items: start; gap: 6px; padding: 20px 24px; border-radius: var(--tile);
   background: var(--bg); animation: rise 0.4s var(--out);

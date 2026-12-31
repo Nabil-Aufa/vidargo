@@ -37,6 +37,8 @@ function Account({ address }: { address: string }) {
   );
 }
 
+const youtubeUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
+
 function platformNames(platforms: number): string {
   const names = [];
   if (platforms & PLATFORM.youtube) names.push('YouTube');
@@ -79,15 +81,24 @@ function claimFor(role: Role | null, stopped: boolean): [title: string, text: st
   return [title, role === 'brand' ? `${outcome} If it is yours, take it down.` : outcome];
 }
 
+/** The one thing to look at before deciding, on a white tile inside the card. */
+function Callout({ title, text, children }: { title: string; text: string; children: ReactNode }) {
+  return (
+    <div className="claim">
+      <strong>{title}</strong>
+      <p>{text}</p>
+      {children}
+    </div>
+  );
+}
+
 function Claim({ record }: { record: LicenceRecord }) {
   const { address } = useWallet();
   const { closed_at, evidence } = record.licence;
   const [title, text] = claimFor(roleOf(record, address), closed_at != null);
   const link = webLink(evidence);
   return (
-    <div className="claim">
-      <strong>{title}</strong>
-      <p>{text}</p>
+    <Callout title={title} text={text}>
       {link ? (
         <a href={link.href} className="button outline" {...STRANGER}>
           Open {link.hostname.replace(/^www\./, '')} <Icon name="external" size={18} />
@@ -95,7 +106,27 @@ function Claim({ record }: { record: LicenceRecord }) {
       ) : (
         <p>“{evidence}”</p>
       )}
-    </div>
+    </Callout>
+  );
+}
+
+/** Nothing checks the content automatically, so the creator has to look. */
+function Upload({ record }: { record: LicenceRecord }) {
+  const { address } = useWallet();
+  const mine = roleOf(record, address) === 'creator';
+  return (
+    <Callout
+      title={mine ? 'Is this your video?' : 'The upload on this licence'}
+      text={
+        mine
+          ? 'Watch it before you start the term, because it cannot be swapped later. If it is the wrong one, cancel and the money goes back.'
+          : 'The creator watches it first, then starts the term.'
+      }
+    >
+      <a href={youtubeUrl(record.licence.video_id)} className="button outline" {...STRANGER}>
+        Watch on YouTube <Icon name="external" size={18} />
+      </a>
+    </Callout>
   );
 }
 
@@ -226,6 +257,7 @@ function Loaded({ record, now, refresh }: { record: LicenceRecord; now: bigint; 
             {stage.summary} {stage.key === 'dispute' && `${clockOf(record, now)}.`}
           </p>
           {stage.key === 'dispute' && <Claim record={record} />}
+          {stage.key === 'funded' && licence.video_id && <Upload record={record} />}
           <div>
             <p>{figures.label}</p>
             <Money value={figures.value} />
@@ -271,7 +303,7 @@ function Loaded({ record, now, refresh }: { record: LicenceRecord; now: bigint; 
               <div>
                 <dt>Upload</dt>
                 <dd>
-                  <External href={`https://www.youtube.com/watch?v=${licence.video_id}`}>
+                  <External href={youtubeUrl(licence.video_id)}>
                     youtu.be/{licence.video_id}
                   </External>
                 </dd>

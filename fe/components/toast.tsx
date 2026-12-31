@@ -18,15 +18,15 @@ import { useWallet } from '@/lib/wallet';
 import { Icon } from './icon';
 
 export interface Notice {
-  tone: 'ok' | 'error' | 'busy';
+  tone: 'ok' | 'error' | 'info' | 'busy';
   text: string;
   txHash?: string | null;
 }
 
-const ICONS = { ok: 'check-circle', error: 'warning', busy: 'spinner' } as const;
+const ICONS = { ok: 'check-circle', error: 'warning', info: 'play', busy: 'spinner' } as const;
 
 /** Long enough to read, longer when there is a link to follow. */
-const staysFor = ({ tone, txHash }: Notice) => (tone === 'error' || txHash ? 8000 : 3500);
+const staysFor = ({ tone, txHash }: Notice) => (tone === 'error' || txHash ? 8000 : tone === 'info' ? 5000 : 3500);
 
 const ToastContext = createContext<((notice: Notice) => void) | null>(null);
 
