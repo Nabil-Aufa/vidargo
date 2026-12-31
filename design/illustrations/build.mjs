@@ -176,16 +176,19 @@ function hourglass(id) {
 
 // ---- Gavel: the mediator decides -------------------------------------------
 
+/** Drawn as it lands, flat on the block, then lifted around the hand. The strike animation undoes the lift. */
+const GAVEL = { hand: [430, 235], lift: 28 };
+
 function gavel() {
-  const turn = (pts) => pts.map((p) => rotate(p, 38, [210, 170]));
-  const head = turn(box(108, 98, 204, 144, 10));
-  const left = turn(box(76, 78, 50, 184, 18));
-  const right = turn(box(294, 78, 50, 184, 18));
-  const handle = turn(box(188, 236, 44, 280, 20)).map((p) => rotate(p, -76, [210, 170]));
+  const lift = (pts) => pts.map((p) => rotate(p, GAVEL.lift, GAVEL.hand));
+  const head = lift(box(90, 150, 112, 170, 10));
+  const left = lift(box(76, 140, 140, 42, 16));
+  const right = lift(box(76, 288, 140, 42, 16));
+  const handle = lift(box(190, 216, 250, 38, 18));
   const plate = box(28, 392, 236, 52, 18);
   const foot = box(56, 356, 180, 44, 14);
-  const band = turn(box(196, 98, 28, 144, 0.1));
-  const shine = turn([[138, 120], [180, 120]]);
+  const band = lift(box(90, 223, 112, 24, 0.1));
+  const shine = lift([[108, 210], [108, 194]]);
   const segment = ([a, b], color, w) => line(`M${n(a[0])} ${n(a[1])}L${n(b[0])} ${n(b[1])}`, color, w);
   return `${solid([foot, plate])}${face(foot, C.strong)}${face(plate, C.pale)}<g class="hammer">${solid([handle])}${face(handle, C.light)}${solid([head, left, right])}${face(head, C.brand)}${face(band, C.ink)}${face(left, C.pale)}${face(right, C.pale)}${segment(shine, C.white, 10)}</g>`;
 }

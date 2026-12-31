@@ -180,14 +180,14 @@ code { overflow-wrap: anywhere; font-size: 0.95rem; }
 .art[data-art='overtime'] .strip { transform-origin: 46% 75%; animation: unroll 0.7s 0.1s var(--out) backwards; }
 .shackle { transform-origin: 220px 210px; }
 .coin { transform-origin: 380px 386px; }
-.hammer { transform-origin: 400px 420px; }
+.hammer { transform-origin: 430px 235px; }
 .half-big, .half-small { transition: transform 0.4s var(--spring); }
 
 .art.still :not(.disc) { animation: none !important; }
 .art.poke .clap { animation: clap 0.6s var(--out); }
 .art.poke .shackle { animation: hop 0.5s var(--out); }
 .art.poke .coin { animation: flip 0.6s var(--out); }
-.art.poke .hammer { animation: strike 0.5s ease-in; }
+.art.poke .hammer { animation: strike 0.7s ease-in-out; }
 .art[data-art='contest'].poke .layers { animation: turnover 0.7s var(--out); }
 .art:active .layers { transform: scale(0.95); transition-duration: 0.08s; }
 @media (hover: hover) {
@@ -195,7 +195,7 @@ code { overflow-wrap: anywhere; font-size: 0.95rem; }
   :is(.art, .card):hover .clap { animation: clap 0.6s var(--out); }
   :is(.art, .card):hover .shackle { animation: hop 0.5s var(--out); }
   :is(.art, .card):hover .coin { animation: flip 0.6s var(--out); }
-  :is(.art, .card):hover .hammer { animation: strike 0.5s ease-in; }
+  :is(.art, .card):hover .hammer { animation: strike 0.7s ease-in-out; }
   .art[data-art='contest']:hover .layers { animation: turnover 0.7s var(--out); }
   :is(.art, .card):hover .half-big { transform: translateX(-8px); }
   :is(.art, .card):hover .half-small { transform: translate(10px, 4px); }
@@ -272,6 +272,14 @@ code { overflow-wrap: anywhere; font-size: 0.95rem; }
 .hero h1 { font-size: clamp(2rem, 3.6vw, 3rem); overflow-wrap: anywhere; }
 .hero-text > div { width: 100%; }
 .hero .money { --money: 8.25rem; margin-block: 8px 10px; }
+
+/* Where the creator says the video still runs, while the mediator decides. */
+.claim {
+  display: grid; justify-items: start; gap: 6px; padding: 20px 24px; border-radius: var(--tile);
+  background: var(--bg); animation: rise 0.4s var(--out);
+}
+.claim strong { font-size: 1.2rem; line-height: 1.25; }
+.claim .button { margin-top: 10px; max-width: 100%; }
 
 .actions { display: grid; gap: 16px; }
 .actions:not(:has(> :not(.buttons:empty))) { display: none; }
@@ -481,7 +489,7 @@ input[type='range']:active::-webkit-slider-thumb { transform: scale(1.15); }
 @keyframes clap { 25% { transform: rotate(-7deg); } 50% { transform: rotate(18deg); } 65% { transform: rotate(8deg); } 80% { transform: rotate(18deg); } }
 @keyframes hop { 35% { transform: translateY(-20px); } 70% { transform: translateY(3px); } }
 @keyframes flip { 40% { transform: translateY(-26px) scaleX(0.1); } 70% { transform: translateY(-10px); } }
-@keyframes strike { 45% { transform: rotate(14deg); } 75% { transform: rotate(-9deg); } }
+@keyframes strike { 30% { transform: rotate(9deg); animation-timing-function: ease-in; } 50%, 74% { transform: rotate(-28deg); } 62% { transform: rotate(-20deg); } }
 @keyframes turnover { from { transform: rotate(-180deg); } }
 
 @media (prefers-reduced-motion: reduce) {
