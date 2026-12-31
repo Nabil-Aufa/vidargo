@@ -124,6 +124,7 @@ export function taskOf(record: LicenceRecord, role: Role | null, now: bigint): s
   const { key } = stageOf(record, now);
   if (key === 'funded' && role === 'creator') return 'Confirm the video to start the term';
   if (key === 'overtime' && role === 'brand') return 'Take the video down to stop paying';
+  if (key === 'dispute' && role === 'brand') return 'See what the creator reported';
   if (key === 'dispute' && role === 'mediator') {
     return `Rule within ${duration(mediationEndsAt(record) - now)}`;
   }

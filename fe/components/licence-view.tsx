@@ -10,7 +10,8 @@ import type { ReactNode } from 'react';
 import { dateTime, duration, inWords, perPeriod, shortAddress, usdc, usdcFine } from '@/lib/format';
 import { useFeeBps, useLicence, useNow } from '@/lib/hooks';
 import { APP_HOME } from '@/lib/site';
-import { clockOf, stageOf, type StageKey } from '@/lib/stage';
+import { clockOf, roleOf, stageOf, type Role, type StageKey } from '@/lib/stage';
+import { useWallet } from '@/lib/wallet';
 import Link from 'next/link';
 
 import { Art } from './art';
@@ -44,14 +45,57 @@ function platformNames(platforms: number): string {
   return names.join(', ');
 }
 
-/** Only http(s) links become clickable: evidence is typed by a stranger. */
+/** Evidence is typed by a stranger, so only http(s) links become clickable. */
+function webLink(text: string): URL | null {
+  const url = URL.canParse(text) ? new URL(text) : null;
+  return url && /^https?:$/.test(url.protocol) ? url : null;
+}
+
+const STRANGER = { rel: 'noreferrer nofollow ugc', target: '_blank' };
+
 function Evidence({ text }: { text: string }) {
-  return /^https?:\/\//i.test(text) ? (
-    <a href={text} rel="noreferrer nofollow ugc" target="_blank">
+  const link = webLink(text);
+  return link ? (
+    <a href={link.href} {...STRANGER}>
       {text}
     </a>
   ) : (
     <>{text}</>
+  );
+}
+
+/** What the dispute is about, in the words of whoever is looking. */
+function claimFor(role: Role | null, stopped: boolean): [title: string, text: string] {
+  if (role === 'mediator') {
+    return stopped
+      ? ['Is the video still up here?', 'The meter stopped, but the creator says the video is still in use. Open the link, then rule below.']
+      : ['Is this use outside the licence?', 'The creator says so. Open the link, then rule below. You can add a penalty.'];
+  }
+  const title = stopped ? 'The creator says it is still in use here' : 'The creator reports use outside the licence';
+  if (role === 'creator') return ['The link you sent', 'The mediator checks it and decides next.'];
+  const outcome = stopped
+    ? 'The mediator checks this link. If the video is still in use, overtime counts as if the meter never stopped.'
+    : 'The mediator checks this link and can take a penalty from the deposit.';
+  return [title, role === 'brand' ? `${outcome} If it is yours, take it down.` : outcome];
+}
+
+function Claim({ record }: { record: LicenceRecord }) {
+  const { address } = useWallet();
+  const { closed_at, evidence } = record.licence;
+  const [title, text] = claimFor(roleOf(record, address), closed_at != null);
+  const link = webLink(evidence);
+  return (
+    <div className="claim">
+      <strong>{title}</strong>
+      <p>{text}</p>
+      {link ? (
+        <a href={link.href} className="button outline" {...STRANGER}>
+          Open {link.hostname.replace(/^www\./, '')} <Icon name="external" size={18} />
+        </a>
+      ) : (
+        <p>“{evidence}”</p>
+      )}
+    </div>
   );
 }
 
@@ -181,6 +225,7 @@ function Loaded({ record, now, refresh }: { record: LicenceRecord; now: bigint; 
           <p>
             {stage.summary} {stage.key === 'dispute' && `${clockOf(record, now)}.`}
           </p>
+          {stage.key === 'dispute' && <Claim record={record} />}
           <div>
             <p>{figures.label}</p>
             <Money value={figures.value} />
