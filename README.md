@@ -119,6 +119,7 @@ cd sc && cargo test       # the contract
 - **Facebook, Instagram and TikTok are not checked automatically.** They depend on the brand's report and the creator's right to contest.
 - **Proofs trust Reclaim's attestor.** One attestor key signs what YouTube answered. If it were dishonest or compromised, a false proof could pass. The contest window exists partly for this.
 - **The deposit is the ceiling.** Overtime and penalties can never exceed it.
+- **Settling is final.** If the video comes back during the contest window, or later but before the money is split, a proof restarts the meter. After the split nothing on this licence can change, so a video that returns then needs a new licence or a claim outside the app.
 - **Private counts as down.** So does deleted. An unlisted video counts as up.
 - **The free Reclaim plan allows 100 proofs a month.** The watcher reads YouTube directly first and only makes a proof when it would change something.
 - **Testnet only.** Mainnet would need an audit first.
