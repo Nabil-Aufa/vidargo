@@ -202,7 +202,7 @@ export function OfferForm() {
               // These two messages name the unit, so they would now be wrong.
               setErrors(({ term: _term, deposit: _deposit, ...rest }) => rest);
             }}
-            options={[['days', 'Days'], ['minutes', 'Minutes (test)']]}
+            options={[['days', 'Days'], ['minutes', 'Minutes']]}
           />
           <small>
             {unit === 'days'
