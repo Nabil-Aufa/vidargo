@@ -24,15 +24,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return Response.json({ error }, { status: 503 });
   }
 
+  const { searchParams } = new URL(request.url);
+  // Checks the page makes by itself have their own clock, so they never block a click.
+  const clock = searchParams.has('quiet') ? `${id} quiet` : id;
   const now = Date.now();
-  if (now - (lastCheck.get(id) ?? 0) < COOL_DOWN_MS) {
+  if (now - (lastCheck.get(clock) ?? 0) < COOL_DOWN_MS) {
     return Response.json({ error: 'Just checked. Try again in a few seconds.' }, { status: 429 });
   }
-  lastCheck.set(id, now);
+  lastCheck.set(clock, now);
 
   try {
-    const maySettle = new URL(request.url).searchParams.has('split');
-    const result = await checkLicence(Number(id), senderClient(keys), keys, maySettle);
+    const result = await checkLicence(Number(id), senderClient(keys), keys, searchParams.has('split'));
     if (!result) return Response.json({ error: 'No such licence.' }, { status: 404 });
     return Response.json(result);
   } catch (cause) {

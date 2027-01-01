@@ -6,7 +6,7 @@ import { needsVideoCheck } from 'be/decide';
 import type { LicenceRecord } from 'be/licences';
 import { netOfPlatformFee, readMeter } from 'be/meter';
 import { send, type Sendable } from 'be/send';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 
 import { parseUsdc, usdc, youtubeUrl } from '@/lib/format';
 import { useFeeBps } from '@/lib/hooks';
@@ -49,14 +49,50 @@ function describeCheck({ action, video, txHash }: CheckResult, stage: 'term' | '
 /** A refusal that splitting must respect: checked seconds ago, or known to be still up. */
 class NotYet extends Error {}
 
+/** Checks the page started by itself, so that a click waits for one instead of racing it. */
+const quietChecks = new Map<number, { startedAt: number; done: Promise<unknown> }>();
+const QUIET_EVERY_MS = 30_000;
+
 /** Asks the server to look at YouTube and prove what changed. Only `split` lets it move the money. */
-async function requestCheck(id: number, split = false): Promise<CheckResult> {
-  const response = await fetch(`/api/check/${id}${split ? '?split' : ''}`, { method: 'POST' });
+async function requestCheck(id: number, mode?: 'split' | 'quiet'): Promise<CheckResult> {
+  if (mode !== 'quiet') await quietChecks.get(id)?.done;
+  const response = await fetch(`/api/check/${id}${mode ? `?${mode}` : ''}`, { method: 'POST' });
   const body: Partial<CheckResult> & { error?: string } = await response.json();
   const problem = body.error ?? 'The check did not go through.';
   if (response.status === 429 || (!response.ok && body.video === 'live')) throw new NotYet(problem);
   if (!response.ok) throw new Error(problem);
   return body as CheckResult;
+}
+
+/**
+ * Looks at YouTube when the page opens and when the visitor comes back to it.
+ * Speaks up only if the meter changed; the button is there to ask again.
+ */
+export function useQuietCheck(record: LicenceRecord, onChange: () => Promise<void>) {
+  const show = useToast();
+  const { id } = record;
+  const wanted = needsVideoCheck(record);
+
+  useEffect(() => {
+    if (!wanted) return;
+    let left = false;
+    async function look() {
+      const startedAt = Date.now();
+      if (document.hidden || startedAt - (quietChecks.get(id)?.startedAt ?? 0) < QUIET_EVERY_MS) return;
+      const check = requestCheck(id, 'quiet').catch(() => null);
+      quietChecks.set(id, { startedAt, done: check });
+      const result = await check;
+      if (!result?.action || left) return;
+      show(describeCheck(result, 'late'));
+      await onChange();
+    }
+    void look();
+    document.addEventListener('visibilitychange', look);
+    return () => {
+      left = true;
+      document.removeEventListener('visibilitychange', look);
+    };
+  }, [id, wanted, show, onChange]);
 }
 
 /** Runs one step at a time, says how it went and reads the licence again. */
@@ -120,7 +156,7 @@ export function LicenceActions({ record, now, actions }: Props) {
     const settle = () => act('The money has been split.', () => client!.settle({ id }));
     if (!stopped || !needsVideoCheck(record) || checkFailed) return settle();
     return attempt(async () => {
-      const result = await requestCheck(id, true).catch((error: unknown) => {
+      const result = await requestCheck(id, 'split').catch((error: unknown) => {
         if (error instanceof NotYet) throw error;
         return null;
       });

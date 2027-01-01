@@ -17,7 +17,7 @@ import Link from 'next/link';
 import { Art, type ArtName } from './art';
 import { Chip } from './chip';
 import { Icon } from './icon';
-import { ContestForm, LicenceActions, useActions } from './licence-actions';
+import { ContestForm, LicenceActions, useActions, useQuietCheck } from './licence-actions';
 import { Money } from './money';
 import { Timeline } from './timeline';
 
@@ -206,6 +206,7 @@ function Message({ title, children }: { title: string; children: ReactNode }) {
 function Loaded({ record, now, refresh }: { record: LicenceRecord; now: bigint; refresh(): Promise<void> }) {
   const { address } = useWallet();
   const actions = useActions(refresh);
+  useQuietCheck(record, refresh);
   const feeBps = useFeeBps();
   const { licence } = record;
   const { terms } = licence;
