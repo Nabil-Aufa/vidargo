@@ -9,9 +9,10 @@ const lastCheck = new Map<string, number>();
 
 /**
  * Checks one licence now instead of waiting for the watcher. Open to anyone,
- * because it can only do what the contract would accept from anyone.
+ * because it can only do what the contract would accept from anyone. It splits
+ * the money only when asked to with `?split`.
  */
-export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[1-9]\d{0,8}$/.test(id)) return Response.json({ error: 'No such licence.' }, { status: 404 });
 
@@ -30,7 +31,8 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   lastCheck.set(id, now);
 
   try {
-    const result = await checkLicence(Number(id), senderClient(keys), keys);
+    const maySettle = new URL(request.url).searchParams.has('split');
+    const result = await checkLicence(Number(id), senderClient(keys), keys, maySettle);
     if (!result) return Response.json({ error: 'No such licence.' }, { status: 404 });
     return Response.json(result);
   } catch (cause) {

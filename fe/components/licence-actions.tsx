@@ -24,7 +24,7 @@ interface Props {
 }
 
 /** Only a step that went through gets the tick. Finding nothing new does not. */
-function describeCheck({ action, video, txHash }: CheckResult, inTerm: boolean): Notice {
+function describeCheck({ action, video, txHash }: CheckResult, stage: 'term' | 'late' | 'ready'): Notice {
   switch (action) {
     case 'prove-gone':
       return { tone: 'ok', text: 'YouTube says the video is gone. The meter has stopped.', txHash };
@@ -33,22 +33,25 @@ function describeCheck({ action, video, txHash }: CheckResult, inTerm: boolean):
     case 'settle':
       return { tone: 'ok', text: 'The money has been split.', txHash };
   }
-  if (video === 'gone') return { tone: 'info', text: 'Still down on YouTube. The meter stays stopped.' };
+  if (video === 'gone') {
+    const next = stage === 'ready' ? 'You can split the money now.' : 'The meter stays stopped.';
+    return { tone: 'info', text: `Still down on YouTube. ${next}` };
+  }
   if (video !== 'live') return { tone: 'info', text: 'Nothing is due right now.' };
-  return {
-    tone: 'info',
-    text: inTerm
-      ? 'Still up on YouTube. That is fine until the term ends.'
-      : 'Still up on YouTube, so overtime keeps running.',
+  const meaning = {
+    term: '. That is fine until the term ends.',
+    late: ', so overtime keeps running.',
+    ready: ', but the deposit is used up.',
   };
+  return { tone: 'info', text: `Still up on YouTube${meaning[stage]}` };
 }
 
 /** A refusal that splitting must respect: checked seconds ago, or known to be still up. */
 class NotYet extends Error {}
 
-/** Asks the server to look at YouTube and take the step that is due. */
-async function requestCheck(id: number): Promise<CheckResult> {
-  const response = await fetch(`/api/check/${id}`, { method: 'POST' });
+/** Asks the server to look at YouTube and prove what changed. Only `split` lets it move the money. */
+async function requestCheck(id: number, split = false): Promise<CheckResult> {
+  const response = await fetch(`/api/check/${id}${split ? '?split' : ''}`, { method: 'POST' });
   const body: Partial<CheckResult> & { error?: string } = await response.json();
   const problem = body.error ?? 'The check did not go through.';
   if (response.status === 429 || (!response.ok && body.video === 'live')) throw new NotYet(problem);
@@ -105,7 +108,8 @@ export function LicenceActions({ record, now, actions }: Props) {
   const canWithdraw = client !== null && role === 'creator' && reading.withdrawable > 0n;
 
   function check() {
-    return attempt(async () => describeCheck(await requestCheck(id), now < licence.ends_at));
+    const stage = canSettle(record, now) ? 'ready' : now < licence.ends_at ? 'term' : 'late';
+    return attempt(async () => describeCheck(await requestCheck(id), stage));
   }
 
   /**
@@ -116,11 +120,11 @@ export function LicenceActions({ record, now, actions }: Props) {
     const settle = () => act('The money has been split.', () => client!.settle({ id }));
     if (!stopped || !needsVideoCheck(record) || checkFailed) return settle();
     return attempt(async () => {
-      const result = await requestCheck(id).catch((error: unknown) => {
+      const result = await requestCheck(id, true).catch((error: unknown) => {
         if (error instanceof NotYet) throw error;
         return null;
       });
-      if (result?.action) return describeCheck(result, false);
+      if (result?.action) return describeCheck(result, 'ready');
       if (!result?.video) {
         setCheckFailed(true);
         return { tone: 'error', text: 'YouTube could not be checked. Try again later, or split without the check.' };

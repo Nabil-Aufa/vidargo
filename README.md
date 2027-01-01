@@ -74,7 +74,7 @@ Set the project's root directory to `fe` and add the three variables above, plus
 | `CRON_SECRET` | Any long random text. It protects the daily sweep |
 | `NODE_OPTIONS` | `--experimental-require-module --experimental-detect-module`. Vercel turns these off, and the Reclaim SDK needs them |
 
-Vercel's free plan runs the sweep once a day. Between sweeps, anyone can press "Check YouTube now".
+Vercel's free plan runs the sweep once a day. Between sweeps, anyone can press "Check YouTube now", which never moves the deposit, or "Split the money" once it is due.
 
 ### See it work without a wallet
 

@@ -26,19 +26,22 @@ export class ProofFailed extends Error {
 /**
  * Looks at one licence and carries out the step it is due, if any. The
  * client's account only pays the network fee: the contract trusts the
- * attestor's signature and its own clock, never this service.
+ * attestor's signature and its own clock, never this service. Without
+ * `maySettle` it only looks and proves, and never splits the money.
  */
 export async function checkLicence(
   id: number,
   client: Client,
   keys: ProverKeys,
+  maySettle = true,
 ): Promise<CheckResult | null> {
   const record = await readLicence(id, client);
   if (!record) return null;
 
   const { video_id: videoId } = record.licence;
   const video = needsVideoCheck(record) ? await readVideoState(keys.youtubeApiKey, videoId) : null;
-  const action = decide(record, video, Math.floor(Date.now() / 1000));
+  const due = decide(record, video, Math.floor(Date.now() / 1000));
+  const action = due === 'settle' && !maySettle ? null : due;
 
   let txHash: string | null = null;
   if (action === 'settle') {
