@@ -1,4 +1,4 @@
-import { checkLicence } from 'be/check';
+import { checkLicence, ProofFailed } from 'be/check';
 import { readServiceKeys, senderClient } from 'be/keys';
 
 export const maxDuration = 60;
@@ -35,6 +35,10 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     return Response.json(result);
   } catch (cause) {
     console.error(`check ${id}`, cause instanceof Error ? cause.message : cause);
+    if (cause instanceof ProofFailed) {
+      const error = `The video is ${cause.video === 'live' ? 'up' : 'gone'}, but the proof did not go through. Try again later.`;
+      return Response.json({ error, video: cause.video }, { status: 502 });
+    }
     return Response.json({ error: 'The check did not go through. Try again.' }, { status: 502 });
   }
 }

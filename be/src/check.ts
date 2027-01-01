@@ -13,6 +13,16 @@ export interface CheckResult {
   txHash: string | null;
 }
 
+/** YouTube answered, but the signed proof could not be made or sent. */
+export class ProofFailed extends Error {
+  readonly video: Seen;
+
+  constructor(video: Seen, cause: unknown) {
+    super(cause instanceof Error ? cause.message : String(cause), { cause });
+    this.video = video;
+  }
+}
+
 /**
  * Looks at one licence and carries out the step it is due, if any. The
  * client's account only pays the network fee: the contract trusts the
@@ -35,9 +45,13 @@ export async function checkLicence(
     ({ txHash } = await send(await client.settle({ id })));
   } else if (action) {
     const seen: Seen = action === 'prove-gone' ? 'gone' : 'live';
-    const claim = toClaim(await proveVideoState(keys, videoId, seen));
-    const state = seen === 'gone' ? VideoState.Gone : VideoState.Live;
-    ({ txHash } = await send(await client.submit_proof({ id, state, claim })));
+    try {
+      const claim = toClaim(await proveVideoState(keys, videoId, seen));
+      const state = seen === 'gone' ? VideoState.Gone : VideoState.Live;
+      ({ txHash } = await send(await client.submit_proof({ id, state, claim })));
+    } catch (cause) {
+      throw new ProofFailed(seen, cause);
+    }
   }
   return { id, video, action, txHash };
 }

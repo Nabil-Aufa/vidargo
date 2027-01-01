@@ -329,6 +329,10 @@ function Loaded({ record, now, refresh }: { record: LicenceRecord; now: bigint; 
               <dt>Contest window</dt>
               <dd>{inWords(terms.challenge_secs)}</dd>
             </div>
+            <div>
+              <dt>Mediator’s deadline</dt>
+              <dd>{inWords(terms.mediation_secs)}</dd>
+            </div>
             {started && (
               <div>
                 <dt>Term</dt>

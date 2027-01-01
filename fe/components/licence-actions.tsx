@@ -2,17 +2,18 @@
 
 import type { CheckResult } from 'be/check';
 import { Status } from 'be/contract/status';
-import { needsVideoCheck, PLATFORM } from 'be/decide';
+import { needsVideoCheck } from 'be/decide';
 import type { LicenceRecord } from 'be/licences';
 import { netOfPlatformFee, readMeter } from 'be/meter';
 import { send, type Sendable } from 'be/send';
-import type { FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 
-import { parseUsdc, usdc, youtubeId } from '@/lib/format';
+import { parseUsdc, usdc } from '@/lib/format';
 import { useFeeBps } from '@/lib/hooks';
 import { canSettle, disputeIsOpen, roleOf } from '@/lib/stage';
 import { useWallet } from '@/lib/wallet';
 
+import { FundForm } from './fund-form';
 import { Icon } from './icon';
 import { useTask, useToast, type Notice } from './toast';
 
@@ -40,6 +41,19 @@ function describeCheck({ action, video, txHash }: CheckResult, inTerm: boolean):
       ? 'Still up on YouTube. That is fine until the term ends.'
       : 'Still up on YouTube, so overtime keeps running.',
   };
+}
+
+/** A refusal that splitting must respect: checked seconds ago, or known to be still up. */
+class NotYet extends Error {}
+
+/** Asks the server to look at YouTube and take the step that is due. */
+async function requestCheck(id: number): Promise<CheckResult> {
+  const response = await fetch(`/api/check/${id}`, { method: 'POST' });
+  const body: Partial<CheckResult> & { error?: string } = await response.json();
+  const problem = body.error ?? 'The check did not go through.';
+  if (response.status === 429 || (!response.ok && body.video === 'live')) throw new NotYet(problem);
+  if (!response.ok) throw new Error(problem);
+  return body as CheckResult;
 }
 
 /** Runs one step at a time, says how it went and reads the licence again. */
@@ -84,29 +98,37 @@ export function LicenceActions({ record, now, actions }: Props) {
   const { terms, status } = licence;
 
   const role = roleOf(record, address);
+  const [checkFailed, setCheckFailed] = useState(false);
   const active = status === Status.Active;
   const stopped = licence.closed_at != null;
   const reading = readMeter(licence, now);
   const canWithdraw = client !== null && role === 'creator' && reading.withdrawable > 0n;
 
   function check() {
-    return attempt(async () => {
-      const response = await fetch(`/api/check/${id}`, { method: 'POST' });
-      const body: CheckResult & { error?: string } = await response.json();
-      if (!response.ok) throw new Error(body.error ?? 'The check did not go through.');
-      return describeCheck(body, now < licence.ends_at);
-    });
+    return attempt(async () => describeCheck(await requestCheck(id), now < licence.ends_at));
   }
 
-  const fund = onSubmit((form) => {
-    const needsVideo = (terms.platforms & PLATFORM.youtube) !== 0;
-    const video = needsVideo ? youtubeId(String(form.get('video') ?? '')) : '';
-    if (video === null) return show({ tone: 'error', text: 'That is not a YouTube video link.' });
-    if (!client || !address) return;
-    void act('Money locked. The creator confirms the video next.', () =>
-      client.fund({ id, brand: address, video_id: video }),
-    );
-  });
+  /**
+   * Looks at YouTube before splitting, because the contract does not. If that
+   * fails, a second press splits anyway, so an outage cannot hold the money. Not while the video is known to be up.
+   */
+  function split() {
+    const settle = () => act('The money has been split.', () => client!.settle({ id }));
+    if (!stopped || !needsVideoCheck(record) || checkFailed) return settle();
+    return attempt(async () => {
+      const result = await requestCheck(id).catch((error: unknown) => {
+        if (error instanceof NotYet) throw error;
+        return null;
+      });
+      if (result?.action) return describeCheck(result, false);
+      if (!result?.video) {
+        setCheckFailed(true);
+        return { tone: 'error', text: 'YouTube could not be checked. Try again later, or split without the check.' };
+      }
+      const { txHash } = await send(await client!.settle({ id }));
+      return { tone: 'ok', text: 'The money has been split.', txHash };
+    });
+  }
 
   const resolve = onSubmit((form) => {
     const penalty = parseUsdc(String(form.get('penalty') || '0'));
@@ -120,18 +142,7 @@ export function LicenceActions({ record, now, actions }: Props) {
   return (
     <div className="actions">
       {client && status === Status.Offered && role !== 'creator' && role !== 'mediator' && (
-        <form onSubmit={fund} className="stack">
-          {(terms.platforms & PLATFORM.youtube) !== 0 && (
-            <label className="field">
-              <span className="label">Link to the upload on your YouTube channel</span>
-              <input name="video" required placeholder="https://youtu.be/…" />
-              <small>Public or unlisted. To close the licence later, delete it or make it private.</small>
-            </label>
-          )}
-          <button className="button" disabled={busy}>
-            Accept and lock {usdc(terms.fee + terms.deposit)} USDC
-          </button>
-        </form>
+        <FundForm record={record} actions={actions} />
       )}
 
       {client && role === 'mediator' && disputeIsOpen(record, now) && (
@@ -184,7 +195,7 @@ export function LicenceActions({ record, now, actions }: Props) {
             className="button"
             onClick={() =>
               navigator.clipboard.writeText(window.location.href).then(
-                () => show({ tone: 'ok', text: 'Link copied. Send it to the brand.' }),
+                () => show({ tone: 'ok', text: 'Link copied. Send it to the brand with the mediator’s address.' }),
                 () => show({ tone: 'error', text: 'Could not copy. Copy the address of this page instead.' }),
               )
             }
@@ -220,9 +231,9 @@ export function LicenceActions({ record, now, actions }: Props) {
             type="button"
             className="button"
             disabled={busy}
-            onClick={() => act('The money has been split.', () => client.settle({ id }))}
+            onClick={split}
           >
-            Split the money
+            {checkFailed ? 'Split without the check' : 'Split the money'}
           </button>
         )}
 

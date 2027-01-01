@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { useId, type CSSProperties } from 'react';
 
 interface Props<T extends string> {
   legend: string;
@@ -10,13 +10,14 @@ interface Props<T extends string> {
   onChange(value: NoInfer<T>): void;
 }
 
-/** Two choices with a sliding marker. Plain radio buttons underneath. */
+/** A few choices with a sliding marker. Plain radio buttons underneath. */
 export function Segments<T extends string>({ legend, hideLegend, value, options, onChange }: Props<T>) {
   const name = useId();
+  const at = options.findIndex(([option]) => option === value);
   return (
     <fieldset className="field">
       <legend className={hideLegend ? 'hidden' : undefined}>{legend}</legend>
-      <div className="segments" data-second={value === options[1]?.[0] || undefined}>
+      <div className="segments" style={{ '--count': options.length, '--at': at } as CSSProperties}>
         {options.map(([option, label]) => (
           <label key={option}>
             <input

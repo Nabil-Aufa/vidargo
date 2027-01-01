@@ -2,11 +2,18 @@
 
 import { PLATFORM } from 'be/decide';
 import { sendWithRetry } from 'be/send';
+import {
+  CONTEST_WINDOWS,
+  MAX_TERM,
+  MEDIATION_WINDOW,
+  UNITS,
+  type ContestWindow,
+  type Unit,
+} from 'be/terms';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react';
 
 import { parseUsdc, usdc } from '@/lib/format';
-import { MEDIATION_WINDOW, REPORT_WINDOW } from '@/lib/site';
 import { useWallet } from '@/lib/wallet';
 
 import { Art } from './art';
@@ -14,9 +21,6 @@ import { Icon } from './icon';
 import { Money } from './money';
 import { Segments } from './segments';
 import { useTask } from './toast';
-
-const UNITS = { days: 86_400n, minutes: 60n } as const;
-type Unit = keyof typeof UNITS;
 
 const PLACES = [
   { bit: PLATFORM.youtube, name: 'YouTube', how: 'Closes by proof' },
@@ -64,6 +68,7 @@ export function OfferForm() {
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
   const [unit, setUnit] = useState<Unit>('days');
+  const [contest, setContest] = useState<ContestWindow>('7');
   const [platforms, setPlatforms] = useState<number>(PLATFORM.youtube);
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
@@ -96,8 +101,8 @@ export function OfferForm() {
     if (!values.title.trim()) found.title = 'Give the video a name you will both recognise.';
     if (platforms === 0) found.platforms = 'Pick at least one place the brand may use the video.';
     if (!fee) found.fee = amount;
-    if (!/^\d+$/.test(values.term) || Number(values.term) < 1 || Number(values.term) > 730) {
-      found.term = `Enter a whole number of ${unit}, from 1 to 730.`;
+    if (!/^\d+$/.test(values.term) || Number(values.term) < 1 || BigInt(values.term) > MAX_TERM) {
+      found.term = `Enter a whole number of ${unit}, from 1 to ${MAX_TERM}.`;
     }
     if (!rate) found.rate = amount;
     if (!deposit) found.deposit = amount;
@@ -106,6 +111,8 @@ export function OfferForm() {
     }
     if (!/^[GC][A-Z2-7]{55}$/.test(values.mediator.trim())) {
       found.mediator = 'Enter a Stellar address: 56 characters starting with G or C.';
+    } else if (values.mediator.trim() === address) {
+      found.mediator = 'The mediator must be someone else, not you.';
     }
     return found;
   }
@@ -138,8 +145,8 @@ export function OfferForm() {
             overtime_rate: rate,
             period_secs: UNITS[unit],
             term_secs: BigInt(values.term) * UNITS[unit],
-            challenge_secs: BigInt(REPORT_WINDOW) * UNITS[unit],
-            mediation_secs: BigInt(MEDIATION_WINDOW) * UNITS[unit],
+            challenge_secs: BigInt(contest) * UNITS[unit],
+            mediation_secs: MEDIATION_WINDOW * UNITS[unit],
             mediator: values.mediator.trim(),
           },
         }),
@@ -193,9 +200,19 @@ export function OfferForm() {
             onChange={setUnit}
             options={[['days', 'Days'], ['minutes', 'Minutes']]}
           />
+          {unit === 'days' && <small>Use minutes to try a whole licence in one sitting.</small>}
+        </div>
+
+        <div className="field">
+          <Segments
+            legend="Contest window"
+            value={contest}
+            onChange={setContest}
+            options={CONTEST_WINDOWS.map((window) => [window, `${window} ${unit}`] as const)}
+          />
           <small>
-            Contest window: {REPORT_WINDOW} {unit}. Mediator’s deadline: {MEDIATION_WINDOW} {unit}.
-            {unit === 'days' && ' Use minutes to try a whole licence in one sitting.'}
+            After the video comes down, the rest of the deposit stays locked this long. If the video comes back, overtime
+            counts as if it never stopped. In a dispute the mediator has {String(MEDIATION_WINDOW)} more {unit}.
           </small>
         </div>
 
@@ -214,7 +231,8 @@ export function OfferForm() {
           autoCapitalize="characters"
           spellCheck={false}
         >
-          Someone you both trust. They only decide disputes, and never hold the money.
+          Agree on this person with the brand first: the app asks the brand for the same address. They decide disputes and
+          can give you up to the whole deposit, but never hold the money.
         </Field>
       </div>
 
