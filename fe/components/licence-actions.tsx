@@ -8,7 +8,7 @@ import { netOfPlatformFee, readMeter } from 'be/meter';
 import { send, type Sendable } from 'be/send';
 import { useState, type FormEvent } from 'react';
 
-import { parseUsdc, usdc } from '@/lib/format';
+import { parseUsdc, usdc, youtubeUrl } from '@/lib/format';
 import { useFeeBps } from '@/lib/hooks';
 import { canSettle, disputeIsOpen, roleOf } from '@/lib/stage';
 import { useWallet } from '@/lib/wallet';
@@ -211,8 +211,14 @@ export function LicenceActions({ record, now, actions }: Props) {
             disabled={busy}
             onClick={() => act('Confirmed. The term has started.', () => client.start({ id }))}
           >
-            {licence.video_id ? 'This is my video, start the term' : 'Start the term'}
+            Start the term
           </button>
+        )}
+
+        {status === Status.Funded && licence.video_id && (
+          <a href={youtubeUrl(licence.video_id)} className="button outline" target="_blank" rel="noreferrer">
+            Watch on YouTube <Icon name="external" size={18} />
+          </a>
         )}
 
         {client && active && !stopped && role === 'brand' && (

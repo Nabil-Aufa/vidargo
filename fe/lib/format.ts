@@ -60,6 +60,8 @@ export function shortAddress(address: string): string {
 
 const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 
+export const youtubeUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
+
 /** Accepts a bare id or any common YouTube link. */
 export function youtubeId(text: string): string | null {
   const value = text.trim();

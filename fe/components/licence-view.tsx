@@ -7,7 +7,7 @@ import type { LicenceRecord } from 'be/licences';
 import { netOfPlatformFee, readMeter } from 'be/meter';
 import type { ReactNode } from 'react';
 
-import { dateTime, duration, inWords, perPeriod, shortAddress, usdc, usdcFine } from '@/lib/format';
+import { dateTime, duration, inWords, perPeriod, shortAddress, usdc, usdcFine, youtubeUrl } from '@/lib/format';
 import { useFeeBps, useLicence, useNow } from '@/lib/hooks';
 import { APP_HOME } from '@/lib/site';
 import { clockOf, roleOf, stageOf, type Role, type StageKey } from '@/lib/stage';
@@ -36,8 +36,6 @@ function Account({ address }: { address: string }) {
     </External>
   );
 }
-
-const youtubeUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 
 function platformNames(platforms: number): string {
   const names = [];
@@ -81,24 +79,15 @@ function claimFor(role: Role | null, stopped: boolean): [title: string, text: st
   return [title, role === 'brand' ? `${outcome} If it is yours, take it down now.` : outcome];
 }
 
-/** The one thing to look at before deciding, on a white tile inside the card. */
-function Callout({ title, text, children }: { title: string; text: string; children: ReactNode }) {
-  return (
-    <div className="claim">
-      <strong>{title}</strong>
-      <p>{text}</p>
-      {children}
-    </div>
-  );
-}
-
 function Claim({ record }: { record: LicenceRecord }) {
   const { address } = useWallet();
   const { closed_at, evidence } = record.licence;
   const [title, text] = claimFor(roleOf(record, address), closed_at != null);
   const link = webLink(evidence);
   return (
-    <Callout title={title} text={text}>
+    <div className="claim">
+      <strong>{title}</strong>
+      <p>{text}</p>
       {link ? (
         <a href={link.href} className="button outline" {...STRANGER}>
           Open {link.hostname.replace(/^www\./, '')} <Icon name="external" size={18} />
@@ -106,27 +95,7 @@ function Claim({ record }: { record: LicenceRecord }) {
       ) : (
         <p>“{evidence}”</p>
       )}
-    </Callout>
-  );
-}
-
-/** Nothing checks the content automatically, so the creator has to look. */
-function Upload({ record }: { record: LicenceRecord }) {
-  const { address } = useWallet();
-  const mine = roleOf(record, address) === 'creator';
-  return (
-    <Callout
-      title={mine ? 'Is this your video?' : 'The upload on this licence'}
-      text={
-        mine
-          ? 'Watch it first, because it cannot be swapped later. Wrong video? Cancel, and the money goes back.'
-          : 'The creator watches it first, then starts the term.'
-      }
-    >
-      <a href={youtubeUrl(record.licence.video_id)} className="button outline" {...STRANGER}>
-        Watch on YouTube <Icon name="external" size={18} />
-      </a>
-    </Callout>
+    </div>
   );
 }
 
@@ -235,6 +204,7 @@ function Message({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function Loaded({ record, now, refresh }: { record: LicenceRecord; now: bigint; refresh(): Promise<void> }) {
+  const { address } = useWallet();
   const actions = useActions(refresh);
   const feeBps = useFeeBps();
   const { licence } = record;
@@ -243,6 +213,7 @@ function Loaded({ record, now, refresh }: { record: LicenceRecord; now: bigint; 
   const figures = figuresOf(record, stage.key, now, feeBps);
   const steps = nextSteps(record, stage.key);
   const started = licence.starts_at > 0n;
+  const confirming = stage.key === 'funded' && licence.video_id !== '' && roleOf(record, address) === 'creator';
 
   return (
     <>
@@ -252,10 +223,10 @@ function Loaded({ record, now, refresh }: { record: LicenceRecord; now: bigint; 
           <Chip stage={stage} />
           <h1>{terms.title}</h1>
           <p>
-            {stage.summary} {stage.key === 'dispute' && `${clockOf(record, now)}.`}
+            {confirming ? 'Watch the video. If it is yours, start the term.' : stage.summary}{' '}
+            {stage.key === 'dispute' && `${clockOf(record, now)}.`}
           </p>
           {stage.key === 'dispute' && <Claim record={record} />}
-          {stage.key === 'funded' && licence.video_id && <Upload record={record} />}
           <div>
             <p>{figures.label}</p>
             <Money value={figures.value} />
