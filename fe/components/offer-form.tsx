@@ -23,9 +23,9 @@ import { Segments } from './segments';
 import { useTask } from './toast';
 
 const PLACES = [
-  { bit: PLATFORM.youtube, name: 'YouTube', how: 'Closes by proof' },
-  { bit: PLATFORM.meta, name: 'Facebook and Instagram', how: 'Closes by report' },
-  { bit: PLATFORM.tiktok, name: 'TikTok', how: 'Closes by report' },
+  { bit: PLATFORM.youtube, name: 'YouTube', how: 'We check when it is down' },
+  { bit: PLATFORM.meta, name: 'Facebook and Instagram', how: 'The brand says when it is down' },
+  { bit: PLATFORM.tiktok, name: 'TikTok', how: 'The brand says when it is down' },
 ];
 
 const EMPTY = { title: '', fee: '', term: '30', rate: '', deposit: '', mediator: '' };
@@ -188,7 +188,7 @@ export function OfferForm() {
           ) : (
             (platforms & PLATFORM.youtube) !== 0 &&
             platforms !== PLATFORM.youtube && (
-              <small>A YouTube proof says nothing about the other places, so this licence closes by report.</small>
+              <small>With more than YouTube, the brand says when it is down everywhere.</small>
             )
           )}
         </fieldset>
@@ -206,21 +206,21 @@ export function OfferForm() {
           />
           <small>
             {unit === 'days'
-              ? 'For a real deal. Pick minutes to try a whole licence in one sitting.'
-              : 'Test speed: every time limit on this licence runs in minutes instead of days. Pick days for a real deal.'}
+              ? 'Pick minutes to try a whole licence in one sitting.'
+              : 'Test speed: all time limits run in minutes. Pick days for a real deal.'}
           </small>
         </div>
 
         <div className="field">
           <Segments
-            legend="Contest window"
+            legend="Time to object"
             value={contest}
             onChange={setContest}
             options={CONTEST_WINDOWS.map((window) => [window, `${window} ${unit}`] as const)}
           />
           <small>
-            After the video comes down, the rest of the deposit stays locked this long. If the video comes back, overtime
-            counts as if it never stopped. In a dispute the mediator has {String(MEDIATION_WINDOW)} more {unit}.
+            The rest of the deposit stays locked this long after the video comes down. If it comes back, all the late time
+            counts.
           </small>
         </div>
 
@@ -233,14 +233,13 @@ export function OfferForm() {
 
         <Field
           {...field('mediator')}
-          label="Mediator’s Stellar address"
+          label="Mediator’s wallet address"
           placeholder="G…"
           autoComplete="off"
           autoCapitalize="characters"
           spellCheck={false}
         >
-          Agree on this person with the brand first: the app asks the brand for the same address. They decide disputes and
-          can give you up to the whole deposit, but never hold the money.
+          Someone you and the brand both trust to decide a dispute. Agree on them first.
         </Field>
       </div>
 
@@ -250,8 +249,8 @@ export function OfferForm() {
         <Money value={usdc((fee ?? 0n) + (deposit ?? 0n))} />
         <p>
           {covered === null
-            ? 'The fee and the deposit together. The deposit is the most you can get for overtime and penalties.'
-            : `The deposit covers ${covered} ${covered === 1 ? one : unit} of overtime. It is the most you can get for overtime and penalties.`}
+            ? 'The fee and the deposit together.'
+            : `The deposit covers ${covered} ${covered === 1 ? one : unit} of overtime, then it is used up.`}
         </p>
         <button type="submit" className="button" disabled={waiting}>
           {waiting && <Icon name="spinner" />}

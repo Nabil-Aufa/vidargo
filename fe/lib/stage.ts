@@ -32,9 +32,9 @@ const STAGES: Record<StageKey, Omit<Stage, 'key'>> = {
   funded: { label: 'Funded', summary: 'Waiting for the creator to confirm the video. The term has not started.', icon: 'lock', art: 'funded' },
   term: { label: 'In term', summary: 'The brand may use the video. The fee streams to the creator.', icon: 'play', art: 'term' },
   overtime: { label: 'Overtime', summary: 'The term is over and the video is not down. The deposit is draining.', icon: 'warning', art: 'overtime' },
-  stopped: { label: 'Meter stopped', summary: 'Reported or proven down. The creator can still contest it.', icon: 'hourglass', art: 'contest' },
-  dispute: { label: 'In dispute', summary: 'Settlement is frozen until the mediator rules or runs out of time.', icon: 'pause', art: 'dispute' },
-  ready: { label: 'Ready to settle', summary: 'The contest window is over. Anyone can split the money now.', icon: 'split', art: 'settled' },
+  stopped: { label: 'Meter stopped', summary: 'Reported or seen to be down. The creator can still object.', icon: 'hourglass', art: 'contest' },
+  dispute: { label: 'In dispute', summary: 'The money waits while the mediator decides.', icon: 'pause', art: 'dispute' },
+  ready: { label: 'Ready to settle', summary: 'The time to object is over. Anyone can split the money now.', icon: 'split', art: 'settled' },
   settled: { label: 'Settled', summary: 'The money has been split between the creator and the brand.', icon: 'check-circle', art: 'settled' },
   cancelled: { label: 'Cancelled', summary: 'Called off before the term started. Any locked money went back.', icon: 'x-circle', art: 'offer' },
 };
@@ -101,7 +101,7 @@ export function clockOf(record: LicenceRecord, now: bigint): string | null {
     return `The mediator has ${duration(mediationEndsAt(record) - now)} left`;
   }
   if (balance.settles_at != null) {
-    return now < balance.settles_at ? `Settles in ${duration(balance.settles_at - now)}` : null;
+    return now < balance.settles_at ? `Money splits in ${duration(balance.settles_at - now)}` : null;
   }
   return now < licence.ends_at
     ? `Ends in ${duration(licence.ends_at - now)}`
@@ -126,7 +126,7 @@ export function taskOf(record: LicenceRecord, role: Role | null, now: bigint): s
   if (key === 'overtime' && role === 'brand') return 'Take the video down to stop paying';
   if (key === 'dispute' && role === 'brand') return 'See what the creator reported';
   if (key === 'dispute' && role === 'mediator') {
-    return `Rule within ${duration(mediationEndsAt(record) - now)}`;
+    return `Decide within ${duration(mediationEndsAt(record) - now)}`;
   }
   return null;
 }

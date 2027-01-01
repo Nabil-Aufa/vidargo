@@ -27,9 +27,9 @@ interface Props {
 function describeCheck({ action, video, txHash }: CheckResult, inTerm: boolean): Notice {
   switch (action) {
     case 'prove-gone':
-      return { tone: 'ok', text: 'YouTube says the video is gone. The signed proof stopped the meter.', txHash };
+      return { tone: 'ok', text: 'YouTube says the video is gone. The meter has stopped.', txHash };
     case 'prove-live':
-      return { tone: 'ok', text: 'YouTube says the video is up. The signed proof restarted the meter.', txHash };
+      return { tone: 'ok', text: 'YouTube says the video is up again. The meter is running.', txHash };
     case 'settle':
       return { tone: 'ok', text: 'The money has been split.', txHash };
   }
@@ -135,7 +135,7 @@ export function LicenceActions({ record, now, actions }: Props) {
     if (penalty === null) return show({ tone: 'error', text: 'Enter the penalty as an amount.' });
     const stillInUse = form.get('ruling') === 'in-use';
     if (client) {
-      void act('Ruling recorded.', () => client.resolve({ id, still_in_use: stillInUse, penalty }));
+      void act('Decision sent.', () => client.resolve({ id, still_in_use: stillInUse, penalty }));
     }
   });
 
@@ -148,31 +148,31 @@ export function LicenceActions({ record, now, actions }: Props) {
       {client && role === 'mediator' && disputeIsOpen(record, now) && (
         <form onSubmit={resolve} className="stack">
           <fieldset className="field">
-            <legend className="label">Your ruling</legend>
+            <legend className="label">Your decision</legend>
             <label className="choice">
               <input type="radio" name="ruling" value="in-use" required />
               <span>
                 <strong>Still in use</strong>
-                <small>The meter runs as if it never stopped</small>
+                <small>{stopped ? 'The meter starts again, late time included' : 'The meter keeps running'}</small>
               </span>
             </label>
             <label className="choice">
               <input type="radio" name="ruling" value="down" />
               <span>
                 <strong>Not in use</strong>
-                <small>Any closing stands</small>
+                <small>{stopped ? 'The meter stays stopped' : 'The meter keeps running'}</small>
               </span>
             </label>
           </fieldset>
           <label className="field">
-            <span className="label">Penalty, up to {usdc(reading.refund)}</span>
+            <span className="label">Extra penalty, up to {usdc(reading.refund)} (optional)</span>
             <span className="with-unit">
               <input name="penalty" inputMode="decimal" placeholder="0" />
               <span>USDC</span>
             </span>
           </label>
           <button className="button" disabled={busy}>
-            Record ruling
+            Send decision
           </button>
         </form>
       )}
@@ -299,7 +299,7 @@ export function ContestForm({ record, now, actions }: Props) {
   return (
     <details className="disclosure">
       <summary>
-        {stopped ? 'Contest this closing' : 'Report use outside the licence'}
+        {stopped ? 'Video still up? Object here' : 'Used somewhere else? Report it'}
         <Icon name="caret" size={22} />
       </summary>
       <form onSubmit={contest} className="stack">

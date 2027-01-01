@@ -336,6 +336,9 @@ nav.segments:not([data-second]) > :first-child, nav.segments[data-second] > :las
 .facts a .icon { transition: transform 0.24s var(--spring); }
 @media (hover: hover) { .facts a:hover { text-decoration: underline; } .facts a:hover .icon { transform: translate(3px, -3px); } }
 .steps { display: grid; gap: 20px; margin-block: 20px 24px; }
+.steps li { --art: 60px; display: grid; grid-template-columns: 76px 1fr; gap: 14px; align-items: center; }
+/* Its film is wider than the other drawings. */
+.steps .art[data-art='overtime'] { --art: 48px; }
 .steps strong { font-size: 1.1875rem; font-weight: 600; }
 .steps p { color: var(--muted); }
 
@@ -446,6 +449,8 @@ input[type='range']:active::-webkit-slider-thumb { transform: scale(1.15); }
   .card:not(.lead-card) { --art: 150px; grid-column: 1 / -1; min-height: 260px; padding-top: 180px; }
   .card:not(.lead-card) > .art { top: 22px; }
   .columns, .intro { grid-template-columns: minmax(0, 1fr); }
+  /* What to expect matters more than the small print. */
+  .columns > section + section { order: -1; }
   .summary { position: relative; top: 0; }
   .calculator > .art, .calculator > .art[data-art='overtime'] { --art: clamp(170px, 40vw, 300px); }
   .calculator-text { margin-top: clamp(130px, 34vw, 260px); }

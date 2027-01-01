@@ -14,7 +14,7 @@ import { clockOf, roleOf, stageOf, type Role, type StageKey } from '@/lib/stage'
 import { useWallet } from '@/lib/wallet';
 import Link from 'next/link';
 
-import { Art } from './art';
+import { Art, type ArtName } from './art';
 import { Chip } from './chip';
 import { Icon } from './icon';
 import { ContestForm, LicenceActions, useActions } from './licence-actions';
@@ -70,15 +70,15 @@ function Evidence({ text }: { text: string }) {
 function claimFor(role: Role | null, stopped: boolean): [title: string, text: string] {
   if (role === 'mediator') {
     return stopped
-      ? ['Is the video still up here?', 'The meter stopped, but the creator says the video is still in use. Open the link, then rule below.']
-      : ['Is this use outside the licence?', 'The creator says so. Open the link, then rule below. You can add a penalty.'];
+      ? ['Is the video still up here?', 'The creator says it is. Open the link, then decide below.']
+      : ['Is this use outside the licence?', 'The creator says it is. Open the link, then decide below.'];
   }
   const title = stopped ? 'The creator says it is still in use here' : 'The creator reports use outside the licence';
-  if (role === 'creator') return ['The link you sent', 'The mediator checks it and decides next.'];
+  if (role === 'creator') return ['The link you sent', 'The mediator decides next.'];
   const outcome = stopped
-    ? 'The mediator checks this link. If the video is still in use, overtime counts as if the meter never stopped.'
-    : 'The mediator checks this link and can take a penalty from the deposit.';
-  return [title, role === 'brand' ? `${outcome} If it is yours, take it down.` : outcome];
+    ? 'The mediator is checking. If it is, all the late time counts.'
+    : 'The mediator is checking and can take a penalty from the deposit.';
+  return [title, role === 'brand' ? `${outcome} If it is yours, take it down now.` : outcome];
 }
 
 /** The one thing to look at before deciding, on a white tile inside the card. */
@@ -119,7 +119,7 @@ function Upload({ record }: { record: LicenceRecord }) {
       title={mine ? 'Is this your video?' : 'The upload on this licence'}
       text={
         mine
-          ? 'Watch it before you start the term, because it cannot be swapped later. If it is the wrong one, cancel and the money goes back.'
+          ? 'Watch it first, because it cannot be swapped later. Wrong video? Cancel, and the money goes back.'
           : 'The creator watches it first, then starts the term.'
       }
     >
@@ -187,38 +187,36 @@ function figuresOf(record: LicenceRecord, stage: StageKey, now: bigint, feeBps: 
   };
 }
 
+type Step = [art: ArtName, title: string, text: string];
+
 /** What follows, for someone who has never seen a licence. */
-function nextSteps(record: LicenceRecord, stage: StageKey): [title: string, text: string][] {
+function nextSteps(record: LicenceRecord, stage: StageKey): Step[] {
   const { terms } = record.licence;
-  const contest = inWords(terms.challenge_secs);
-  const rate = `${usdc(terms.overtime_rate)} USDC per ${perPeriod(terms.period_secs)}`;
-  const down: [string, string] =
+  const accept: Step = ['funded', 'A brand accepts', 'It locks the fee and the deposit.'];
+  const confirm: Step = ['term', 'The creator confirms the video', 'The fee starts to flow.'];
+  const late: Step = [
+    'overtime',
+    'The term ends',
+    `Still up? That costs ${usdc(terms.overtime_rate)} USDC a ${perPeriod(terms.period_secs)}.`,
+  ];
+  const down: Step =
     terms.platforms === PLATFORM.youtube
-      ? ['The video comes down', 'A signed proof from YouTube stops the meter. The brand can also report it.']
-      : ['The brand reports it is down', 'That stops the meter on every platform at once.'];
-  const window: [string, string] = [
-    `The creator has ${contest} to contest`,
-    'If the video is still in use, the meter restarts as if it never stopped.',
+      ? ['offer', 'The video comes down', 'YouTube shows it is gone, so the meter stops.']
+      : ['offer', 'The brand says it is down', 'The meter stops.'];
+  const object: Step = [
+    'contest',
+    `${inWords(terms.challenge_secs)} to object`,
+    'Still up after all? The meter can start again.',
   ];
-  const split: [string, string] = [
-    'The money splits',
-    'The creator keeps the fee and the overtime. The brand gets the rest of the deposit.',
-  ];
-  const late: [string, string] = ['The term ends', `If the video is still up, overtime starts at ${rate}.`];
-  const steps: Record<StageKey, [string, string][]> = {
-    offer: [
-      ['A brand accepts', 'It locks the fee and the deposit in one step.'],
-      ['The creator confirms the video', 'That starts the term, and the fee begins to stream.'],
-      late,
-    ],
-    funded: [['The creator confirms the video', 'That starts the term, and the fee begins to stream.'], late, down],
-    term: [late, down, window],
-    overtime: [down, window, split],
-    stopped: [window, split],
-    dispute: [
-      ['The mediator rules', 'Either the meter runs on, or the closing stands. They can add a penalty.'],
-      split,
-    ],
+  const decide: Step = ['dispute', 'The mediator decides', 'Is the video still in use or not?'];
+  const split: Step = ['settled', 'The money splits', 'Fee and overtime to the creator, the rest to the brand.'];
+  const steps: Record<StageKey, Step[]> = {
+    offer: [accept, confirm, late],
+    funded: [confirm, late, down],
+    term: [late, down, object],
+    overtime: [down, object, split],
+    stopped: [object, split],
+    dispute: [decide, split],
     ready: [split],
     settled: [],
     cancelled: [],
@@ -326,11 +324,11 @@ function Loaded({ record, now, refresh }: { record: LicenceRecord; now: bigint; 
               </dd>
             </div>
             <div>
-              <dt>Contest window</dt>
+              <dt>Time to object</dt>
               <dd>{inWords(terms.challenge_secs)}</dd>
             </div>
             <div>
-              <dt>Mediator’s deadline</dt>
+              <dt>Mediator decides within</dt>
               <dd>{inWords(terms.mediation_secs)}</dd>
             </div>
             {started && (
@@ -362,10 +360,13 @@ function Loaded({ record, now, refresh }: { record: LicenceRecord; now: bigint; 
           <section>
             <h2>What happens next</h2>
             <ol className="steps">
-              {steps.map(([title, text]) => (
-                <li key={title}>
-                  <strong>{title}</strong>
-                  <p>{text}</p>
+              {steps.map(([art, title, text]) => (
+                <li key={art}>
+                  <Art name={art} />
+                  <div>
+                    <strong>{title}</strong>
+                    <p>{text}</p>
+                  </div>
                 </li>
               ))}
             </ol>
