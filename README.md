@@ -4,6 +4,8 @@
 
 **Live app: https://vidargo.vercel.app**
 
+**Demo video, 2 minutes: https://youtu.be/KXdEOnfoEmk**
+
 The name joins *video* and *argo*, the Indonesian word for a taxi meter.
 
 Built solo for Stellar Hacks: Full Orbit. Runs on Stellar testnet with Circle's testnet USDC. Not audited.
