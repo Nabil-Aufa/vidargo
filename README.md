@@ -29,7 +29,7 @@ Vidargo makes lateness cost money by default, like returning a rental car late.
 5. The meter stops in one of two ways:
    - **By proof**, for YouTube-only licences. Anyone can submit a signed proof that YouTube no longer shows the video. No permission from the brand or creator is needed.
    - **By report**, for licences that include Facebook, Instagram or TikTok. The brand reports the video down.
-6. A contest window follows. If a proof shows the video is up again, the meter restarts as if it never stopped. The creator can also ask the agreed mediator to rule.
+6. A contest window follows: 3, 7 or 14 days, chosen by the creator and shown to the brand before it pays. If a proof shows the video is up again, the meter restarts as if it never stopped. The creator can also ask the agreed mediator to rule.
 7. Anyone can settle. The creator gets fee, overtime and any penalty. The brand gets the rest of the deposit.
 
 If the mediator stays silent past their deadline, the closing stands, so money cannot get stuck.
@@ -120,8 +120,14 @@ cd sc && cargo test       # the contract
 - **Proofs trust Reclaim's attestor.** One attestor key signs what YouTube answered. If it were dishonest or compromised, a false proof could pass. The contest window exists partly for this.
 - **The deposit is the ceiling.** Overtime and penalties can never exceed it.
 - **Settling is final.** If the video comes back during the contest window, or later but before the money is split, a proof restarts the meter. After the split nothing on this licence can change, so a video that returns then needs a new licence or a claim outside the app.
+- **The contract does not look at YouTube when it splits the money.** The app and the daily sweep check first. Someone who calls `settle` directly can skip that check once the contest window is over.
+- **The mediator has real power.** The creator names them, and the contract only checks that the three addresses differ. A mediator who works with the creator could award the whole deposit as a penalty right after the term starts, and the brand cannot appeal. The app therefore makes the brand enter the address both sides agreed on before it can pay. A later contract should take the mediator's address from both sides.
+- **Closing early shortens the watch after the term.** The contest window counts from the closing, not from the end of the term. A brand that closes early gives up that much paid time, and the creator can still contest until the term ends.
+- **The contract accepts harsher terms than the app.** Someone calling it directly can publish an offer with time limits of up to 60 days or overtime by the second. The app refuses to fund those.
+- **After the deposit is used up, nothing more is charged.** A video that stays online past that point costs the brand nothing on this licence.
 - **Private counts as down.** So does deleted. An unlisted video counts as up.
-- **The free Reclaim plan allows 100 proofs a month.** The watcher reads YouTube directly first and only makes a proof when it would change something.
+- **The free Reclaim plan allows 100 proofs a month.** The watcher reads YouTube directly first and only makes a proof when it would change something. A brand that keeps reporting a live video as down could still use them up, because undoing each false report takes one proof. The creator can then contest through the mediator.
+- **The sweep reads licences one by one.** That is fine for hundreds, not for many thousands.
 - **Testnet only.** Mainnet would need an audit first.
 
 ## Licence
