@@ -17,6 +17,7 @@ const DRAWINGS = {
   contest: dynamic(() => import('./art/contest').then((m) => layers(m.default))),
   dispute: dynamic(() => import('./art/dispute').then((m) => layers(m.default))),
   settled: dynamic(() => import('./art/settled').then((m) => layers(m.default))),
+  logo: dynamic(() => import('./art/logo').then((m) => layers(m.default))),
 };
 
 export type ArtName = keyof typeof DRAWINGS;

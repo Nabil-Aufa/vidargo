@@ -2,59 +2,7 @@
 // Every object is a flat face, a side (the face swept along DEPTH) and one thick outline.
 import { mkdirSync, writeFileSync } from 'node:fs';
 
-const C = { ink: '#0B0C0A', deep: '#4C6100', strong: '#A3CB14', brand: '#C8F031', light: '#DDF77F', pale: '#F0FBCB', white: '#FFFFFF' };
-const EDGE = `var(--art-edge, ${C.ink})`;
-const DEPTH = [16, 20];
-const OUTLINE = 18;
-
-const n = (v) => +v.toFixed(1);
-const path = (pts) => `M${pts.map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}Z`;
-const rotate = ([x, y], deg, [cx, cy]) => {
-  const a = (deg * Math.PI) / 180;
-  const [dx, dy] = [x - cx, y - cy];
-  return [cx + dx * Math.cos(a) - dy * Math.sin(a), cy + dx * Math.sin(a) + dy * Math.cos(a)];
-};
-
-const arc = (cx, cy, r, from, to, steps = 48) =>
-  Array.from({ length: steps + 1 }, (_, i) => {
-    const a = ((from + ((to - from) * i) / steps) * Math.PI) / 180;
-    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
-  });
-const circle = (cx, cy, r) => arc(cx, cy, r, 0, 360, 72);
-const box = (x, y, w, h, r) => [
-  ...arc(x + w - r, y + r, r, -90, 0, 10),
-  ...arc(x + w - r, y + h - r, r, 0, 90, 10),
-  ...arc(x + r, y + h - r, r, 90, 180, 10),
-  ...arc(x + r, y + r, r, 180, 270, 10),
-];
-
-function hull(points) {
-  const p = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const half = (list) => {
-    const out = [];
-    for (const q of list) {
-      while (out.length > 1 && cross(out.at(-2), out.at(-1), q) <= 0) out.pop();
-      out.push(q);
-    }
-    return out.slice(0, -1);
-  };
-  return [...half(p), ...half(p.reverse())];
-}
-
-/** Outline and sides for convex faces that belong to one object. */
-function solid(faces, side = C.deep) {
-  const swept = faces.map((f) => path(hull([...f, ...f.map(([x, y]) => [x + DEPTH[0], y + DEPTH[1]])]))).join('');
-  return `<path d="${swept}" fill="${EDGE}" stroke="${EDGE}" stroke-width="${OUTLINE}" stroke-linejoin="round"/><path d="${swept}" fill="${side}"/>`;
-}
-const face = (pts, fill, extra = '') => `<path d="${path(pts)}" fill="${fill}" ${extra}/>`;
-const line = (d, stroke, width) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const play = (cx, cy, s, fill = C.ink) =>
-  `<path d="M${n(cx - s * 0.42)} ${n(cy - s * 0.56)}L${n(cx + s * 0.6)} ${cy}L${n(cx - s * 0.42)} ${n(cy + s * 0.56)}Z" fill="${fill}" stroke="${fill}" stroke-width="${n(s * 0.24)}" stroke-linejoin="round"/>`;
-
-/** A round hole that shows the thickness of the plate it is cut from. */
-const hole = (cx, cy, r, id) =>
-  `<clipPath id="${id}"><circle cx="${n(cx)}" cy="${n(cy)}" r="${r}"/></clipPath><circle cx="${n(cx)}" cy="${n(cy)}" r="${r}" fill="${C.deep}"/><circle cx="${n(cx + 11)}" cy="${n(cy + 14)}" r="${r}" fill="${C.ink}" clip-path="url(#${id})"/>`;
+import { arc, box, C, circle, DEPTH, EDGE, face, hole, line, n, OUTLINE, path, play, rotate, solid } from './kit.mjs';
 
 // ---- Film reel -------------------------------------------------------------
 
@@ -237,7 +185,7 @@ function logo(small = false) {
   const over = piece(inner, 34, 117);
   const details = `<clipPath id="logo-v">${arms.map((a) => `<path d="${path(a)}"/>`).join('')}</clipPath><path d="M0 326H460V460H0Z" fill="${C.strong}" clip-path="url(#logo-v)"/>${line(`M${n(leftEdge(182) + 16)} 182L${n(leftEdge(274) + 16)} 274`, C.white, 11)}`;
   const glint = line(`M${n(inner(34) + 21)} 54H${n(inner(34) + 50)}`, LOGO.glint, 10);
-  return `${solid(arms)}${arms.map((a) => face(a, C.brand)).join('')}${small ? '' : details}${solid([over], LOGO.wine)}${face(over, LOGO.red)}${small ? '' : glint}`;
+  return `${solid(arms)}${arms.map((a) => face(a, C.brand)).join('')}${small ? '' : details}<g class="over">${solid([over], LOGO.wine)}${face(over, LOGO.red)}${small ? '' : glint}</g>`;
 }
 
 const DRAWINGS = {
@@ -248,6 +196,7 @@ const DRAWINGS = {
   contest: ['Contest window', hourglass('contest')],
   dispute: ['In dispute', gavel()],
   settled: ['Settled', split('settled')],
+  logo: ['Logo', logo()],
 };
 
 const svg = (body, attrs = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 460" overflow="visible" ${attrs}>${body}</svg>`;
@@ -269,9 +218,8 @@ for (const [name, [, body]] of Object.entries(DRAWINGS)) {
   );
 }
 
-const logoSvg = (small) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 18 426 426">${logo(small)}</svg>\n`;
-writeFileSync(new URL('logo.svg', here), logoSvg(false));
-writeFileSync(new URL('../../fe/app/icon.svg', here), logoSvg(true));
+const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 18 426 426">${logo(true)}</svg>\n`;
+writeFileSync(new URL('../../fe/app/icon.svg', here), icon);
 
 // Ids must stay unique when a drawing appears twice on one page.
 const again = (body, tag) => body.replace(/(id="|url\(#)/g, `$1${tag}-`);
