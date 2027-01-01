@@ -214,7 +214,13 @@ function Loaded({ record, now, refresh }: { record: LicenceRecord; now: bigint; 
   const figures = figuresOf(record, stage.key, now, feeBps);
   const steps = nextSteps(record, stage.key);
   const started = licence.starts_at > 0n;
-  const confirming = stage.key === 'funded' && licence.video_id !== '' && roleOf(record, address) === 'creator';
+  const role = roleOf(record, address);
+  let summary = stage.summary;
+  if (stage.key === 'funded' && licence.video_id !== '' && role === 'creator') {
+    summary = 'Watch the video. If it is yours, start the term.';
+  } else if (stage.key === 'overtime' && role === 'brand') {
+    summary = 'The deposit is draining. Taken the video down? Report it below, so the meter stops.';
+  }
 
   return (
     <>
@@ -224,7 +230,7 @@ function Loaded({ record, now, refresh }: { record: LicenceRecord; now: bigint; 
           <Chip stage={stage} />
           <h1>{terms.title}</h1>
           <p>
-            {confirming ? 'Watch the video. If it is yours, start the term.' : stage.summary}{' '}
+            {summary}{' '}
             {stage.key === 'dispute' && `${clockOf(record, now)}.`}
           </p>
           {stage.key === 'dispute' && <Claim record={record} />}
