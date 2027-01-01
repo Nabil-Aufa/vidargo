@@ -207,6 +207,39 @@ function split(id) {
   return `<g class="half-big">${part('big', big, C.brand, C.pale, -12, 0)}${line(path(arc(cx, cy, 161, 190, 238)).slice(0, -1), C.white, 11)}</g></g><g class="half-small">${part('small', small, C.strong, C.light, 50, 34)}</g></g>`;
 }
 
+// ---- Logo: a V whose right arm runs past the deadline ------------------------
+
+const LOGO = { slope: 0.45, arm: 104, left: 24, top: 158, bottom: 408, red: '#D9262F', wine: '#7A0D16', glint: '#FFD9DA' };
+
+/** Rounds the corners of a convex polygon. */
+function rounded(pts, r) {
+  return pts.flatMap((p, i) => {
+    const toward = ([x, y]) => {
+      const k = r / Math.hypot(x - p[0], y - p[1]);
+      return [p[0] + (x - p[0]) * k, p[1] + (y - p[1]) * k];
+    };
+    const [a, b] = [toward(pts.at(i - 1)), toward(pts[(i + 1) % pts.length])];
+    return Array.from({ length: 9 }, (_, j) => {
+      const t = j / 8;
+      return [0, 1].map((k) => (1 - t) ** 2 * a[k] + 2 * (1 - t) * t * p[k] + t * t * b[k]);
+    });
+  });
+}
+
+/** The small version leaves out the details that blur in a browser tab. */
+function logo(small = false) {
+  const { slope, arm, left, top, bottom } = LOGO;
+  const leftEdge = (y) => left + slope * (y - top);
+  const rightEdge = (y) => left + arm + slope * (2 * bottom - top - y);
+  const piece = (x, y1, y2) => rounded([[x(y1), y1], [x(y1) + arm, y1], [x(y2) + arm, y2], [x(y2), y2]], 15);
+  const inner = (y) => rightEdge(y) - arm;
+  const arms = [piece(leftEdge, top, bottom), piece(inner, top, bottom)];
+  const over = piece(inner, 34, 117);
+  const details = `<clipPath id="logo-v">${arms.map((a) => `<path d="${path(a)}"/>`).join('')}</clipPath><path d="M0 326H460V460H0Z" fill="${C.strong}" clip-path="url(#logo-v)"/>${line(`M${n(leftEdge(182) + 16)} 182L${n(leftEdge(274) + 16)} 274`, C.white, 11)}`;
+  const glint = line(`M${n(inner(34) + 21)} 54H${n(inner(34) + 50)}`, LOGO.glint, 10);
+  return `${solid(arms)}${arms.map((a) => face(a, C.brand)).join('')}${small ? '' : details}${solid([over], LOGO.wine)}${face(over, LOGO.red)}${small ? '' : glint}`;
+}
+
 const DRAWINGS = {
   offer: ['Open offer', clapper('offer')],
   funded: ['Funded', padlock('funded')],
@@ -235,6 +268,10 @@ for (const [name, [, body]] of Object.entries(DRAWINGS)) {
     `// Drawn by design/illustrations/build.mjs. Do not edit.\nexport default ${JSON.stringify(html)};\n`,
   );
 }
+
+const logoSvg = (small) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 18 426 426">${logo(small)}</svg>\n`;
+writeFileSync(new URL('logo.svg', here), logoSvg(false));
+writeFileSync(new URL('../../fe/app/icon.svg', here), logoSvg(true));
 
 // Ids must stay unique when a drawing appears twice on one page.
 const again = (body, tag) => body.replace(/(id="|url\(#)/g, `$1${tag}-`);
