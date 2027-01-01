@@ -84,8 +84,8 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 - [x] 3.13 Terapkan ke `fe/`: sudah live dan dites dengan wallet asli
 - [x] 3.13b Tutup celah logika tanpa mengubah kontrak (1 Jan): brand mencocokkan alamat mediator dan melihat risikonya, syarat ekstrem ditolak, masa bantah 3/7/14, YouTube dicek sebelum uang dibagi. Sisa celah ditulis di README
 - [x] 3.13c Tes ulang layar baru dengan wallet asli: lisensi 10
-- [ ] 3.14 Landing: susun UI khusus bersama kamu, setelah tes app selesai
-- [ ] 3.15 Tinjau responsif di semua ukuran, paling akhir
+- [x] 3.14 Landing: susun UI khusus bersama kamu, setelah tes app selesai
+- [x] 3.15 Tinjau responsif di semua ukuran, paling akhir
   - Tombol Withdraw menampilkan jumlah bersih, dengan keterangan potongan platform 1%
 
 ## 4. Uji keseluruhan
