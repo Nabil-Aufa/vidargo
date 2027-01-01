@@ -101,7 +101,7 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 - [x] 5.4 Repo GitHub publik: https://github.com/Nabil-Aufa/vidargo
 - [x] 5.5 Link live: https://vidargo.vercel.app (bukti YouTube dari server Vercel sudah teruji)
 - [x] 5.6 Video demo: https://youtu.be/KXdEOnfoEmk
-- [ ] 5.7 Submit di DoraHacks (**minta izinmu dulu**)
+- [x] 5.7 Submit di DoraHacks, 2 Jan 2027 00.07 WITA
 
 ## Hasil verifikasi ide (diperbarui 28 Des)
 
