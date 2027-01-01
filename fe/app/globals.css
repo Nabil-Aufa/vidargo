@@ -21,7 +21,7 @@
 }
 /* Repeated where the scheme can change, because the build resolves light-dark()
    on the element that declares it. Lime surfaces are light in both themes. */
-:root, .card, .hero, .summary, .calculator, .choice, .row {
+:root, .card, .hero, .summary, .choice, .row, .proof, .sides, .story-stage, .desk-screen {
   --bg: light-dark(#fff, #0b0c0a);
   --surface: light-dark(#f3f4ee, #191b16);
   --text: light-dark(#0b0c0a, #fff);
@@ -205,10 +205,10 @@ nav.segments:not([data-second]) > :first-child, nav.segments[data-second] > :las
 .art.art.poke .half-small { transform: translate(34px, 14px); }
 
 /* Lime surfaces */
-.card, .hero, .summary, .calculator {
+.card, .hero, .summary {
   position: relative; border-radius: var(--card); background: var(--surface); color: var(--text);
 }
-.card:not(.ghost), .summary, .calculator,
+.card:not(.ghost), .summary,
 .hero:not(.ghost, [data-stage='offer'], [data-stage='settled'], [data-stage='cancelled']) {
   --muted: #4d5145; --line: #0b0c0a; --hover: #fff;
   color-scheme: light; background: var(--brand);
@@ -420,27 +420,10 @@ input::placeholder { color: var(--muted); opacity: 1; }
 /* Messages that fill the page */
 .empty { --art: 240px; display: grid; justify-items: center; text-align: center; align-content: center; gap: 20px; min-height: 70vh; }
 
-/* Landing */
-.landing { display: grid; gap: clamp(72px, 9vw, 128px); padding-block: clamp(16px, 3vw, 48px); }
-.intro { display: grid; grid-template-columns: 1fr 1fr; gap: 56px 72px; align-items: center; }
-.intro > div:first-child { display: grid; justify-items: start; gap: 24px; }
-.intro h1 { font-size: clamp(2.6rem, 5.6vw, 4.75rem); }
-.calculator { display: grid; align-content: space-between; gap: 24px; min-height: 540px; padding: 32px; }
-.calculator > .art { --art: min(23vw, 280px); position: absolute; top: 40px; right: 40px; }
-.calculator > .art[data-art='overtime'] { --art: min(23vw, 300px); top: -48px; right: calc(var(--art) * 0.535 - 24px); }
-.calculator-text { position: relative; display: grid; gap: 8px; margin-top: min(23vw, 260px); }
-.calculator .money { --money: 6.5rem; margin-bottom: 12px; }
-.calculator label { font-weight: 600; }
-input[type='range'] { width: 100%; height: 44px; margin: 0; appearance: none; background: none; cursor: pointer; }
-input[type='range']::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: var(--ink); }
-input[type='range']::-moz-range-track { height: 12px; border-radius: 6px; background: var(--ink); }
-input[type='range']::-webkit-slider-thumb { appearance: none; width: 36px; height: 36px; margin-top: -12px; border: 5px solid var(--ink); border-radius: 50%; background: #fff; transition: transform 0.2s var(--spring); }
-input[type='range']::-moz-range-thumb { width: 26px; height: 26px; border: 5px solid var(--ink); border-radius: 50%; background: #fff; }
-input[type='range']:active::-webkit-slider-thumb { transform: scale(1.15); }
-.how { --art: 170px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px 32px; margin-top: 40px; }
-.how li { display: grid; align-content: start; gap: 10px; }
-.how .art { margin-bottom: 14px; }
-.how p { color: var(--muted); }
+/* The red tip of the logo's V */
+.over { transform-origin: 360px 75px; }
+.art.poke .over { animation: overrun 0.7s var(--out); }
+@media (hover: hover) { .art:hover .over { animation: overrun 0.7s var(--out); } }
 
 .foot { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: clamp(64px, 8vw, 112px); padding-block: 28px; border-top: 1px solid var(--hairline); color: var(--muted); font-size: 1rem; }
 .foot p { margin-right: auto; }
@@ -453,7 +436,6 @@ input[type='range']:active::-webkit-slider-thumb { transform: scale(1.15); }
   .row-when { grid-area: 2 / 2; text-align: right; }
   .row > .icon { display: none; }
   .columns { gap: 56px 40px; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); }
-  .how { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 860px) {
   .cards { grid-template-columns: 1fr 1fr; }
@@ -462,12 +444,10 @@ input[type='range']:active::-webkit-slider-thumb { transform: scale(1.15); }
   .lead-card > .art[data-art='overtime'] { --art: clamp(170px, 32vw, 270px); }
   .card:not(.lead-card) { --art: 150px; grid-column: 1 / -1; min-height: 260px; padding-top: 180px; }
   .card:not(.lead-card) > .art { top: 22px; }
-  .columns, .intro { grid-template-columns: minmax(0, 1fr); }
+  .columns { grid-template-columns: minmax(0, 1fr); }
   /* What to expect matters more than the small print. */
   .columns > section + section { order: -1; }
   .summary { position: relative; top: 0; }
-  .calculator > .art, .calculator > .art[data-art='overtime'] { --art: clamp(170px, 40vw, 300px); }
-  .calculator-text { margin-top: clamp(130px, 34vw, 260px); }
   /* The drawing moves above the text and still breaks out of the card. */
   .hero > .art { --art: clamp(170px, 42vw, 300px); right: 20px; top: 56px; translate: none; }
   .hero > .art[data-art='overtime'] { --art: clamp(170px, 46vw, 340px); top: -28px; }
@@ -496,7 +476,7 @@ input[type='range']:active::-webkit-slider-thumb { transform: scale(1.15); }
   .card.lead-card:has([data-art='overtime']) { padding-top: 190px; }
   .card > .chip { left: 18px; top: 18px; }
   /* The reel starts right of the status, and its film runs off the screen. */
-  :is(.hero, .card.lead-card, .calculator) > .art[data-art='overtime'] {
+  :is(.hero, .card.lead-card) > .art[data-art='overtime'] {
     --art: clamp(140px, 45vw, 250px); left: 138px; right: auto; top: -22px;
   }
   .row-title { grid-area: 1 / 1 / 2 / -1; }
@@ -507,10 +487,8 @@ input[type='range']:active::-webkit-slider-thumb { transform: scale(1.15); }
   .actions, .buttons { width: 100%; }
   .facts > div { flex-direction: column; }
   .facts dd { text-align: left; }
-  .how { --art: 150px; grid-template-columns: 1fr; }
   .pair { gap: 20px 12px; }
   .stack { gap: 32px; }
-  .calculator { padding: 24px; }
   .foot p { width: 100%; }
 }
 @media (max-width: 420px) {
@@ -534,6 +512,7 @@ input[type='range']:active::-webkit-slider-thumb { transform: scale(1.15); }
 @keyframes hop { 35% { transform: translateY(-20px); } 70% { transform: translateY(3px); } }
 @keyframes flip { 40% { transform: translateY(-26px) scaleX(0.1); } 70% { transform: translateY(-10px); } }
 @keyframes strike { 30% { transform: rotate(9deg); animation-timing-function: ease-in; } 50%, 74% { transform: rotate(-28deg); } 62% { transform: rotate(-20deg); } }
+@keyframes overrun { 45% { transform: translate(26px, -52px) rotate(8deg); } }
 @keyframes turnover { from { transform: rotate(-180deg); } }
 
 @media (prefers-reduced-motion: reduce) {
