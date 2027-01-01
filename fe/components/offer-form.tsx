@@ -197,10 +197,18 @@ export function OfferForm() {
           <Segments
             legend="Count time in"
             value={unit}
-            onChange={setUnit}
-            options={[['days', 'Days'], ['minutes', 'Minutes']]}
+            onChange={(next) => {
+              setUnit(next);
+              // These two messages name the unit, so they would now be wrong.
+              setErrors(({ term: _term, deposit: _deposit, ...rest }) => rest);
+            }}
+            options={[['days', 'Days'], ['minutes', 'Minutes (test)']]}
           />
-          {unit === 'days' && <small>Use minutes to try a whole licence in one sitting.</small>}
+          <small>
+            {unit === 'days'
+              ? 'For a real deal. Pick minutes to try a whole licence in one sitting.'
+              : 'Test speed: every time limit on this licence runs in minutes instead of days. Pick days for a real deal.'}
+          </small>
         </div>
 
         <div className="field">

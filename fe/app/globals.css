@@ -477,6 +477,7 @@ input[type='range']:active::-webkit-slider-thumb { transform: scale(1.15); }
   .foot p { width: 100%; }
 }
 @media (max-width: 420px) {
+  fieldset .segments > label { padding-inline: 6px; }
   .pair { grid-template-columns: 1fr; }
   .top .button .icon-wallet { display: none; }
   .card.card:not(.lead-card) { --art: 124px; }

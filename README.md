@@ -29,7 +29,7 @@ Vidargo makes lateness cost money by default, like returning a rental car late.
 5. The meter stops in one of two ways:
    - **By proof**, for YouTube-only licences. Anyone can submit a signed proof that YouTube no longer shows the video. No permission from the brand or creator is needed.
    - **By report**, for licences that include Facebook, Instagram or TikTok. The brand reports the video down.
-6. A contest window follows: 3, 7 or 14 days, chosen by the creator and shown to the brand before it pays. If a proof shows the video is up again, the meter restarts as if it never stopped. The creator can also ask the agreed mediator to rule.
+6. A contest window follows: 3, 7 or 14 days, chosen by the creator and shown to the brand before it pays. A test licence counts every time limit in minutes instead. If a proof shows the video is up again, the meter restarts as if it never stopped. The creator can also ask the agreed mediator to rule.
 7. Anyone can settle. The creator gets fee, overtime and any penalty. The brand gets the rest of the deposit.
 
 If the mediator stays silent past their deadline, the closing stands, so money cannot get stuck.

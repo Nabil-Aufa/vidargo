@@ -2,7 +2,7 @@
 
 import { PLATFORM } from 'be/decide';
 import type { LicenceRecord } from 'be/licences';
-import { isOrdinary } from 'be/terms';
+import { isOrdinary, UNITS } from 'be/terms';
 import { useState, type FormEvent } from 'react';
 
 import { inWords, perPeriod, usdc, youtubeId } from '@/lib/format';
@@ -57,6 +57,9 @@ export function FundForm({ record, actions }: { record: LicenceRecord; actions: 
       <div className="claim">
         <strong>Before you lock the money</strong>
         <ul className="risks">
+          {terms.period_secs === UNITS.minutes && (
+            <li>This is a test licence: every time limit runs in minutes, not days. Do not use it for a real deal.</li>
+          )}
           <li>
             After the term, overtime takes {usdc(terms.overtime_rate)} USDC per {perPeriod(terms.period_secs)} until the
             video is down.
@@ -70,7 +73,7 @@ export function FundForm({ record, actions }: { record: LicenceRecord; actions: 
             down.
           </li>
           <li>
-            The mediator can give the creator up to the whole deposit, {deposit} USDC, from the day the term starts. You
+            The mediator can give the creator up to the whole deposit, {deposit} USDC, as soon as the term starts. You
             cannot appeal.
           </li>
         </ul>
