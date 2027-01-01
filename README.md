@@ -6,6 +6,8 @@
 
 **Demo video, 2 minutes: https://youtu.be/KXdEOnfoEmk**
 
+[![Vidargo landing page: Still up? Still paying.](docs/images/landing.png)](https://vidargo.vercel.app)
+
 The name joins *video* and *argo*, the Indonesian word for a taxi meter.
 
 Built solo for Stellar Hacks: Full Orbit. Runs on Stellar testnet with Circle's testnet USDC. Not audited.
