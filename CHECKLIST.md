@@ -63,7 +63,7 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 
 ## 3. FE: aplikasi web (`fe/`)
 - [x] 3.1 Arah desain, warna, dan huruf
-- [~] 3.2 Hubungkan wallet: kodenya siap, belum dicoba dengan wallet asli (**butuh kamu**)
+- [x] 3.2 Hubungkan wallet: dites dengan Varial di testnet, lisensi 4 sampai 9 (30-31 Des). Saldo cocok dengan hitungan
 - [x] 3.3 Kreator: buat penawaran dan konfirmasi video
 - [x] 3.4 Brand: setujui, kunci dana, lapor sudah turun
 - [x] 3.5 Halaman lisensi publik dengan argo berjalan
@@ -81,7 +81,9 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 - [x] 3.10b Ilustrasi benda dari kode, satu untuk tiap tahap (`design/illustrations/`, disetujui 28 Des)
 - [x] 3.11 Komponen dasar: tombol, kolom isian, label status, penunjuk uang berjalan
 - [x] 3.12 Desain layar Home, Licence, New licence (disetujui); state lain dan HP dibuat langsung di kode
-- [~] 3.13 Terapkan ke `fe/`: sudah live (30 Des); tersisa tes dengan wallet asli (3.2)
+- [x] 3.13 Terapkan ke `fe/`: sudah live dan dites dengan wallet asli
+- [x] 3.13b Tutup celah logika tanpa mengubah kontrak (1 Jan): brand mencocokkan alamat mediator dan melihat risikonya, syarat ekstrem ditolak, masa bantah 3/7/14, YouTube dicek sebelum uang dibagi. Sisa celah ditulis di README
+- [ ] 3.13c Tes ulang layar baru dengan wallet asli (**butuh kamu**)
 - [ ] 3.14 Landing: susun UI khusus bersama kamu, setelah tes app selesai
 - [ ] 3.15 Tinjau responsif di semua ukuran, paling akhir
   - Tombol Withdraw menampilkan jumlah bersih, dengan keterangan potongan platform 1%
@@ -105,7 +107,7 @@ Brand mengunci biaya dan deposit USDC. Lewat masa izin, denda memotong deposit s
 
 | Kriteria | Bobot | Kondisi sekarang |
 |---|---|---|
-| Produk jalan | 30 | Kontrak ada di testnet, bukti YouTube asli diterima, aplikasi web jalan. Lolos dengan USDC, belum dicoba dengan wallet asli |
+| Produk jalan | 30 | Kontrak ada di testnet, bukti YouTube asli diterima, aplikasi web jalan. Lolos dengan USDC dan wallet asli |
 | Inovasi | 25 | Kuat. Belum ditemukan proyek dengan mekanisme yang sama |
 | Kecocokan pasar | 25 | Masalahnya nyata dan ada produk web2, tetapi belum ada wawancara pengguna |
 | Kualitas kode | 20 | Sejalan dengan rencana: tes, commit kecil, README jelas |
