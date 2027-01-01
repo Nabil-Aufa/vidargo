@@ -93,7 +93,7 @@ code { overflow-wrap: anywhere; font-size: 0.95rem; }
 
 /* Header. On phones the two destinations sit at the bottom, within reach. */
 .top { display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 16px; padding-block: 28px; }
-.wordmark { justify-self: start; font-size: 2rem; line-height: 1.2; letter-spacing: -0.03em; text-decoration: none; }
+.wordmark { justify-self: start; border-radius: 8px; font-size: 2rem; line-height: 1.2; letter-spacing: -0.03em; text-decoration: none; }
 .top-end { grid-column: 3; display: flex; justify-content: flex-end; align-items: center; gap: 12px; }
 .icon-sun { display: none; }
 :root[data-theme='dark'] .icon-moon { display: none; }
@@ -222,6 +222,20 @@ nav.segments:not([data-second]) > :first-child, nav.segments[data-second] > :las
 .lead-card { grid-column: span 2; }
 .card.lead-card:has([data-art='overtime']) { padding-top: 150px; }
 .cards[data-count='1'] .lead-card { grid-column: 1 / -1; }
+/* The drawing stands beside the text of a wide card, not above it. */
+@media (min-width: 861px) {
+  .lead-card:not(:has([data-art='overtime'])) { padding-top: 110px; }
+  .lead-card:not(:has([data-art='overtime'])) .card-text { max-width: calc(100% - var(--art) - 20px); }
+}
+/* Alone on the page, the card is as large as the one on the licence itself. */
+@media (min-width: 861px) {
+  .cards[data-count='1'] .lead-card { --art: min(26vw, 340px); padding: 40px; }
+  .cards[data-count='1'] .lead-card > .chip { left: 40px; top: 40px; }
+  .cards[data-count='1'] .lead-card > .art:not([data-art='overtime']) { right: clamp(40px, 6vw, 96px); top: 50%; translate: 0 -50%; }
+  .cards[data-count='1'] .lead-card h2 { font-size: 2.25rem; }
+  .cards[data-count='1'] .lead-card p { font-size: 1.125rem; }
+  .cards[data-count='1'] .lead-card .money { --money: 8.25rem; width: min(100%, 520px); }
+}
 .card {
   --art: 230px;
   display: flex; flex-direction: column; justify-content: flex-end; min-height: 420px; padding: 310px 28px 28px;

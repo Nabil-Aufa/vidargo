@@ -48,6 +48,23 @@ function amountOf({ record, stage, overtime }: Item, now: bigint): string {
   }
 }
 
+/** The large figure on the first card, which has the room for it. */
+function figureOf({ record, stage, overtime }: Item): [label: string, value: string] {
+  const { fee, deposit } = record.licence.terms;
+  switch (stage.key) {
+    case 'overtime':
+      return ['Overtime owed', usdcFine(overtime)];
+    case 'offer':
+      return ['Fee', usdc(fee)];
+    case 'funded':
+      return ['Locked by the brand', usdc(fee + deposit)];
+    case 'dispute':
+      return ['Deposit at stake', usdc(deposit)];
+    default:
+      return ['Fee and deposit', usdc(fee + deposit)];
+  }
+}
+
 function headline(items: Item[], mine: boolean, connected: boolean): { title: string; text: string } {
   if (!connected) {
     return { title: 'Licences on testnet', text: 'Anyone can look. Connect your wallet to see yours and act on them.' };
@@ -81,16 +98,17 @@ function headline(items: Item[], mine: boolean, connected: boolean): { title: st
 }
 
 function Card({ item, now, lead }: { item: Item; now: bigint; lead: boolean }) {
-  const { record, stage, overtime, task } = item;
+  const { record, stage, task } = item;
+  const [label, value] = figureOf(item);
   return (
     <Link href={`/licence/${record.id}`} className={lead ? 'card lead-card' : 'card'}>
       <Chip stage={stage} />
       <Art name={stage.art} />
       <div className="card-text">
-        {stage.key === 'overtime' && (
+        {(lead || stage.key === 'overtime') && (
           <>
-            <p>Overtime owed</p>
-            <Money value={usdcFine(overtime)} />
+            <p>{label}</p>
+            <Money value={value} />
           </>
         )}
         <h2>{record.licence.terms.title}</h2>
