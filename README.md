@@ -18,6 +18,10 @@ Brands pay creators for the right to run a video for a fixed time, often 30 days
 
 **It happens to real creators.** In August 2025 the CEO of a US influencer agency told Digiday, anonymously, about a swimsuit brand that bought one week of paid usage and kept using an influencer's image after that week. The brand offered a longer contract "rather than pay for the additional usage". The agency finished the contract and will not work with the brand again. ([Digiday](https://digiday.com/marketing/some-brands-will-continue-to-take-liberties-confessions-of-an-influencer-marketer-on-brands-misusing-creator-content/))
 
+A creator who posts as @momiugc wrote in August 2026 that she "found her face in an ad a year after usage rights expired". She now runs an app where creators warn each other about such brands. ([X post](https://x.com/momiugc/status/2087282915218510111))
+
+**Extra time has a price.** The same creator says a brand offered her $1,000 to extend usage by three months. ([X post](https://x.com/momiugc/status/2090095267580162074))
+
 **Unpermitted use is common.** In a survey by MASV and Dynata, 47% of creators whose content was used by brands said it was used without permission. That is a wider problem than an expired term, and MASV sells software to video teams. ([MASV](https://masv.io/whitepaper/ugc-report))
 
 Vidargo makes lateness cost money by default, like returning a rental car late.
