@@ -14,13 +14,17 @@ Built solo for Stellar Hacks: Full Orbit. Runs on Stellar testnet with Circle's 
 
 Brands pay creators for the right to run a video for a fixed time, often 30 days. When the time is up, the video often stays online. The creator has to notice it, send an invoice and hope. The brand has little reason to hurry.
 
+**It happens to real creators.** In August 2025 the CEO of a US influencer agency told Digiday, anonymously, about a swimsuit brand that bought one week of paid usage and kept using an influencer's image after that week. The brand offered a longer contract "rather than pay for the additional usage". The agency finished the contract and will not work with the brand again. ([Digiday](https://digiday.com/marketing/some-brands-will-continue-to-take-liberties-confessions-of-an-influencer-marketer-on-brands-misusing-creator-content/))
+
+**Unpermitted use is common.** In a survey by MASV and Dynata, 47% of creators whose content was used by brands said it was used without permission. That is a wider problem than an expired term, and MASV sells software to video teams. ([MASV](https://masv.io/whitepaper/ugc-report))
+
 Vidargo makes lateness cost money by default, like returning a rental car late.
 
 **Who it is for:** creators who sell short videos to brands, and the small agencies that manage them.
 
 **Business model:** 1% of what the creator receives, already enforced by the contract. Later, a subscription for agencies that manage many licences.
 
-**Not proven yet:** no creators or brands have been interviewed. The demand is an assumption.
+**Not proven yet:** I have not interviewed any creators or brands. The sources above show that the problem exists, not that people will pay for this solution.
 
 ## How it works
 
